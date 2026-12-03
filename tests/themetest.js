@@ -27,14 +27,14 @@ const elevBefore=$('home-elev').textContent;
 
 // 1. Default: nothing changes
 chk('default: no theme, empty theme style, meta theme-color unchanged',w.eval('themeOn()')===false&&$('theme-style').textContent===''&&w.document.querySelector('meta[name="theme-color"]').getAttribute('content')==='#0a0b0e');
-chk('…reticle in its original colours (glass #0a0c0f, lines 230,228,222)',/fill="#0a0c0f"/.test(ret())&&/rgba\(230,228,222,\.92\)/.test(ret()));
+chk('…reticle in its original colours (r1 Skin 10: glass #0d0f12, lines 230,228,222)',/fill="#0d0f12"/.test(ret())&&/rgba\(230,228,222,\.92\)/.test(ret()));
 const css=fs.readFileSync(FILE,'utf8');
 chk('stylesheet tints follow the tokens (identical by default: color-mix of the same colour)',/color-mix\(in srgb,var\(--accent\) 16%,transparent\)/.test(css)&&!/rgba\(114,180,194,\.16\)/.test(css.split('</style>')[0].split(':root{')[1].split('}').slice(1).join('}')));
 
 // 2. Editor
 w.eval(`gotoPage('settings')`);await wait(20);
 const ins=[...$('theme-panel').querySelectorAll('input[type=color]')];
-chk('Settings → Colours: eight pickers with their hex values',ins.length===8&&ins.map(i=>i.id.slice(3)).join()==='bg,panel,text,accent,gold,warn,red,green'&&$('th-hex-accent').textContent==='#72b4c2');
+chk('Settings → Colours: eight pickers with their hex values',ins.length===8&&ins.map(i=>i.id.slice(3)).join()==='bg,panel,text,accent,gold,warn,red,green'&&$('th-hex-accent').textContent==='#ffb21a');
 const setC=(k,v,ev)=>{const i=$('th-'+k);i.value=v;i.dispatchEvent(new w.Event(ev||'change'));};
 setC('accent','#f2a33a','input');
 chk('picking a colour previews live (theme on, --accent in the theme style)',w.eval('themeOn()')===true&&/:root:not\(\.hc\)\{[^}]*--accent:#f2a33a/.test($('theme-style').textContent));
@@ -52,7 +52,7 @@ chk('browser bar colour follows the background',w.document.querySelector('meta[n
 
 // 3. Reticle and chart follow
 w.eval(`gotoPage('home');renderQuick()`);await wait(20);
-chk('reticle: glass, dot and lines in the theme colours',!/fill="#0a0c0f"/.test(ret())&&/rgba\(242,163,58,0\.95\)/.test(ret())&&/rgba\(238,242,244,0\.92\)/.test(ret()));
+chk('reticle: glass, dot and lines in the theme colours',!/fill="#0d0f12"/.test(ret())&&/rgba\(242,163,58,0\.95\)/.test(ret())&&/rgba\(238,242,244,0\.92\)/.test(ret()));
 chk('chart line takes the accent',w.eval("tc('chLine')")==='#f2a33a');
 chk('numbers unchanged by colours (same clicks)',$('home-elev').textContent===elevBefore,$('home-elev').textContent);
 
@@ -72,9 +72,9 @@ chk('Reset keeps fixed, readable colours',/\.th-reset\{color:#f5f3ee!important;b
 w.eval('saveDB()');await wait(50);
 const r=await open(w.localStorage.getItem(SK));
 chk('saved: restarts with the same colours',r.eval('themeOn()')===true&&r.eval('APP.theme.accent')==='#f2a33a'&&/--accent:#f2a33a/.test(r.document.getElementById('theme-style').textContent));
-chk('garbage sanitised (bad hex → that colour\'s default, unknown keys dropped)',JSON.stringify(w.eval(`JSON.stringify(themeClean({bg:'red',accent:'#ABCDEF',evil:'x'}))`))===JSON.stringify(JSON.stringify({bg:'#0a0b0e',panel:'#12151b',text:'#f5f3ee',accent:'#abcdef',gold:'#caa869',warn:'#e07a5f',red:'#d4574e',green:'#7ab87a'})));
+chk('garbage sanitised (bad hex → that colour\'s default, unknown keys dropped)',JSON.stringify(w.eval(`JSON.stringify(themeClean({bg:'red',accent:'#ABCDEF',evil:'x'}))`))===JSON.stringify(JSON.stringify({bg:'#121417',panel:'#1c1f24',text:'#f3f0e8',accent:'#abcdef',gold:'#5cc8ff',warn:'#ff8a4c',red:'#ef5350',green:'#7be3a8'})));
 w.eval(`gotoPage('settings')`);$('theme-panel').querySelector('.th-reset').click();await wait(20);
-chk('Reset → default colours, theme style empty, reticle original',w.eval('themeOn()')===false&&$('theme-style').textContent===''&&(w.eval(`gotoPage('home');renderQuick()`),/fill="#0a0c0f"/.test(ret())));
+chk('Reset → default colours, theme style empty, reticle original',w.eval('themeOn()')===false&&$('theme-style').textContent===''&&(w.eval(`gotoPage('home');renderQuick()`),/fill="#0d0f12"/.test(ret())));
 chk('no uncaught errors',w.errs.length===0&&r.errs.length===0,w.errs.concat(r.errs).join(' | '));
 console.log('\nPASS '+pass+'   FAIL '+fail);
 process.exit(fail?1:0);

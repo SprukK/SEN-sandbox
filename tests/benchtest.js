@@ -39,9 +39,9 @@ const txt=id=>$(id).textContent;
 const type=(id,v)=>{const el=$(id);Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(el,String(v));el.dispatchEvent(new w.Event('input',{bubbles:true}));};
 const pick=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new w.Event('change',{bubbles:true}));};
 // ── navigation + empty state ──────────────────────────────────────────────────────────────────────
-w.eval('openMore()');
+w.eval('APP.advMode=true;openMore()');   // r1: the Bench is listed in Advanced mode
 const nb=[...w.document.querySelectorAll('#sbox .navsheet button')].find(b=>b.dataset.page==='bench');
-chk('More lists "Design Bench · geometry · mass · SD"',!!nb&&/Design Bench/.test(nb.textContent)&&/geometry · mass · SD/.test(nb.textContent));
+chk('More (Advanced mode) lists "Design Bench · geometry · mass · SD"',!!nb&&/Design Bench/.test(nb.textContent)&&/geometry · mass · SD/.test(nb.textContent));
 nb.click();await wait(20);
 chk('opens the Bench page, More stays lit',$('page-bench').classList.contains('active')&&$('nav-more').classList.contains('on'));
 chk('empty: guidance shown, form hidden, rename/duplicate/delete disabled',$('bn-empty').style.display===''&&$('bn-form').style.display==='none'&&['bn-ren','bn-dup','bn-del'].every(id=>$(id).disabled));

@@ -43,6 +43,7 @@ const SOLVE=f=>`(()=>{const tr=homeTraj(courseMaxRange()),z=zeroConds(),sc=rifle
 (async()=>{
 console.log('=== WIND MODULE TEST: '+FILE+' ===');
 await wait(700);
+w.eval("/* r1: the pre-Skin-10 layouts (Field in use) */APP.layouts=APP.layouts.filter(l=>l.tpl!=='ultimate');useLayout(APP.layouts[0].id);");await wait(30);
 chk('module registered: "Wind along the lane (stations)"',J("HOME_MODS.wind&&HOME_MODS.wind.el")==='home-windmod');
 chk('off in every template and every seeded layout (Homes unchanged)',J("Object.values(LAYOUT_TPL).every(t=>!t.on.includes('wind'))")&&J("APP.layouts.every(l=>l.mods.some(m=>m.id==='wind'&&!m.on))")&&$('home-windmod').classList.contains('mod-off'));
 w.eval(`gotoPage('layouts');layoutEditId=APP.layoutId;renderLayouts()`);await wait(20);

@@ -19,7 +19,8 @@ async function open(ls,W=780,H=720){
       w.matchMedia=q=>({matches:/coarse/.test(q),addEventListener(){},removeEventListener(){}});
       w.alert=()=>{};w.confirm=()=>true;w.scrollTo=()=>{};if(ls)w.localStorage.setItem(SK,ls);
       w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});
-  const w=dom.window;w.errs=[];w.addEventListener('error',e=>w.errs.push(e.message));await wait(700);return w;
+  const w=dom.window;w.errs=[];w.addEventListener('error',e=>w.errs.push(e.message));await wait(700);
+  if(!ls)w.eval("/* r1: the pre-Skin-10 layouts (Field in use) */APP.layouts=APP.layouts.filter(l=>l.tpl!=='ultimate');useLayout(APP.layouts[0].id);");await wait(30);return w;
 }
 (async()=>{
 console.log('=== INNER SCREEN SIDES TEST: '+FILE+' ===');

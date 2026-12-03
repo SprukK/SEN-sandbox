@@ -24,9 +24,9 @@ chk('self-check ran at boot, every boot anchor passes, no warning shown',boot.le
 chk('the slow truing round trip is left out of the boot run',J('fxLast.find(r=>r.f.name===\'BC truing (bisection)\').res.length')===0);
 
 // 2. Reachable from More; renders every formula.
-w.eval('openMore()');
+w.eval('APP.advMode=true;openMore()');   // r1: Formulas is listed in Advanced mode
 const more=[...d.querySelectorAll('#sbox .navsheet button')];
-chk('More lists Formulas',more.some(b=>b.dataset.page==='formulas'),more.map(b=>b.dataset.page).join(','));
+chk('More (Advanced mode) lists Formulas',more.some(b=>b.dataset.page==='formulas'),more.map(b=>b.dataset.page).join(','));
 more.find(b=>b.dataset.page==='formulas').click();await wait(50);
 const n=J('FORMULAS.length'),total=J('FORMULAS.reduce((s,f)=>s+f.anchors.length,0)');
 chk('page open: one card per formula + "Not modelled"',d.getElementById('page-formulas').classList.contains('active')&&d.querySelectorAll('#fx-list .fx-card').length===n+1);

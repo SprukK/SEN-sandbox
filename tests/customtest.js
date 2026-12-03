@@ -27,35 +27,20 @@ const $=id=>w.document.getElementById(id),J=e=>JSON.parse(w.eval('JSON.stringify
 const bar=()=>[...$('nav').children].map(b=>b.id==='nav-adv'?'adv':b.id==='nav-more'?'more':b.dataset.page).join();
 const sheet=()=>{w.eval('openMore()');const r=[...w.document.querySelectorAll('#sbox .navsheet button')].map(b=>b.dataset.page);w.eval('closeSheet()');return r;};
 
-// 1. Bottom bar
-chk('default bar: Home · Advanced · Wind · Dope · More',bar()==='home,adv,wind,dope,more',bar());
-chk('…More sheet holds the other 9 pages',sheet().join()==='stab,bench,truing,holds,profiles,sensors,layouts,formulas,settings',sheet().join());
+// 1. Bottom bar — r1 Skin 10: fixed Shoot · Plan · Gear · More; the Settings "Bottom bar" panel is gone
+chk('fixed bar: Shoot · Plan · Gear · More',bar()==='home,dope,gear,more',bar());
+chk('…More sheet: tools, then app pages (Advanced mode off)',sheet().join()==='truing,sensors,stab,reticle,holds,adv,wind,settings,skins,profiles',sheet().join());
 w.eval(`gotoPage('settings')`);
-const sel=()=>[...$('nav-panel').querySelectorAll('select')];
-chk('Settings → Bottom bar: Home fixed, three slots, More fixed',sel().length===3&&sel().map(s=>s.value).join()==='adv,wind,dope'&&/Home/.test($('nav-panel').textContent)&&/More/.test($('nav-panel').textContent));
-const pick=(i,v)=>{const s=sel()[i];s.value=v;s.dispatchEvent(new w.Event('change'));};
-pick(2,'holds');await wait(10);
-chk('slot 3 → Holds: bar Home · Advanced · Wind · Holds · More',bar()==='home,adv,wind,holds,more',bar());
-chk('…Dope moved into the More sheet, Holds out of it',sheet().includes('dope')&&!sheet().includes('holds'));
-w.document.querySelector('#nav button[data-page="holds"]').click();
-chk('…tap Holds on the bar: Holds page, its tab lit, More not',w.eval('curPage()')==='holds'&&w.document.querySelector('#nav button[data-page="holds"]').classList.contains('on')&&!$('nav-more').classList.contains('on'));
-w.eval(`gotoPage('dope')`);chk('…Dope now lights More',$('nav-more').classList.contains('on'));
-w.eval(`gotoPage('settings')`);pick(0,'wind');await wait(10);
-chk('choosing a page already on the bar swaps the two (Wind ↔ Advanced)',bar()==='home,wind,adv,holds,more',bar());
-w.eval(`gotoPage('settings')`);pick(1,'');await wait(10);
-chk('a slot set to "—" removes Advanced from the bar',bar()==='home,wind,holds,more'&&!$('nav-adv'),bar());
+chk('…no Bottom bar panel in Settings',!$('nav-panel')&&![...w.document.querySelectorAll('#settings-body .panel h2')].some(h=>/Bottom bar/.test(h.textContent)));
+w.eval(`APP.navTabs=['evil','wind','holds'];renderNav()`);
+chk('a stored bar from Main is ignored',bar()==='home,dope,gear,more',bar());
 w.eval(`APP.advLast='solver';gotoPage('traj')`);
-chk('…Trajectory then lights More',$('nav-more').classList.contains('on'));
+chk('…Trajectory lights More',$('nav-more').classList.contains('on'));
 w.eval(`gotoPage('home');openMore()`);const advBtn=[...w.document.querySelectorAll('#sbox .navsheet button')].find(b=>b.dataset.page==='adv');
 advBtn.click();
-chk('…and Advanced in the More sheet reopens the last sub-tab',w.eval('curPage()')==='traj'||w.eval('curPage()')==='solver');
-w.eval('saveDB()');await wait(50);
-const r=await open(w.localStorage.getItem(SK));
-chk('bar remembered after a restart',[...r.document.getElementById('nav').children].map(b=>b.id==='nav-more'?'more':b.dataset.page).join()==='home,wind,holds,more');
-w.eval(`APP.navTabs=['evil','wind','wind',42,'dope','stab','holds'];renderNav()`);
-chk('garbage in the stored bar normalised (known pages, once, three at most)',bar()==='home,wind,dope,stab,more',bar());
-w.eval(`gotoPage('settings')`);[...$('nav-panel').querySelectorAll('button')].find(b=>b.textContent==='Default bar').click();await wait(10);
-chk('Default bar restores Home · Advanced · Wind · Dope',bar()==='home,adv,wind,dope,more'&&J('APP.navTabs')===null);
+chk('…and Trajectory & solver in the More sheet reopens the last sub-tab',w.eval('curPage()')==='traj'||w.eval('curPage()')==='solver');
+w.eval(`gotoPage('profiles')`);
+chk('…Profiles lights Gear',w.document.querySelector('#nav button[data-page="gear"]').classList.contains('on')&&!$('nav-more').classList.contains('on'));
 
 // 2. Drag to reorder Home modules (grip)
 w.eval(`useLayout(APP.layouts.find(l=>l.tpl==='field').id);layoutEditId=activeLayout().id;layEditScreen='outer';gotoPage('layouts')`);await wait(20);

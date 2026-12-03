@@ -132,7 +132,7 @@ chk('chooser cancelled → nothing breaks',w2.errs.length===0);
  chk('B-11 no reply to the app key within 5 s → "no answer" and the link-silent note',/app key no answer/.test(t3('lr-status'))&&/link silent/.test(t3('lr-note')),t3('lr-note'));
  // B-13
  const al=[];w3.alert=m=>al.push(String(m));w3.document.getElementById('ch-mv').value='2800';w3.eval('useChronoMV()');
- chk('B-13 chrono MV 2800 m/s refused like the rifle form',/at most 600/.test(al.join())&&J3('S.src.mv')!=='chrono');
+ chk('B-13 chrono MV 2800 m/s refused like the rifle form',/at most 1500/.test(al.join())   /* r1: firearm MV limit */&&J3('S.src.mv')!=='chrono');
  w3.document.getElementById('ch-mv').value='280';w3.eval('useChronoMV()');
  chk('B-13 chrono MV 280 m/s is used',J3('S.mv')===280&&J3('S.src.mv')==='chrono');
  w3.eval('LR&&LR.link.disconnect()');w2.errs.push(...w3.errs);}

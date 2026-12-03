@@ -27,10 +27,10 @@ const box=(p,sel)=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingC
 for(const [name,vp] of [['outer',OUTER],['inner',INNER]]){
   for(const fs of ['m','l','xl']){
     const p=await open(vp),tag=name+' · text '+fs;
-    await p.evaluate(f=>{setApp('fontScale',f);gotoPage('settings');},fs);await p.waitForTimeout(150);
+    await p.evaluate(f=>{setApp('fontScale',f);APP.setTab='adv';gotoPage('settings');},fs);   // r1: Advanced settings (the long page)await p.waitForTimeout(150);
     await p.evaluate(()=>scrollTo(0,800));await p.waitForTimeout(100);
     const sy=await p.evaluate(()=>scrollY),nav=await box(p,'.navbar');
-    chk(tag+': page scrolls, bottom nav stays pinned to the screen bottom',sy>=700&&Math.abs(nav.bottom-vp.height)<=1&&nav.top>0,JSON.stringify({scrollY:sy,nav}));
+    chk(tag+': page scrolls, bottom nav stays pinned to the screen bottom',sy>=300&&   /* r1: Settings split Basic/Advanced — a shorter page */ Math.abs(nav.bottom-vp.height)<=1&&nav.top>0,JSON.stringify({scrollY:sy,nav}));
     if(name==='inner'){
       // V2.7.0 CORE-18: Settings is single column by default; switch its pane to the solution rail (the switch under test too)
       await p.evaluate(()=>{setPaneMode('settings','rail');scrollTo(0,800);});await p.waitForTimeout(100);
@@ -59,7 +59,7 @@ for(const [name,vp] of [['outer',OUTER],['inner',INNER]]){
 const p=await open(INNER);
 const css=await p.evaluate(()=>{const g=()=>getComputedStyle(document.documentElement).getPropertyValue('--text').trim();const n=g();setApp('contrast','high');const h=g();setApp('contrast','normal');
   return{n,h,filter:getComputedStyle(document.body).filter,slider:!!document.querySelector('#settings-body input[type=range]')};});
-chk('high contrast: main text #f5f3ee → #ffffff; no body filter; no brightness slider',css.n==='#f5f3ee'&&css.h==='#ffffff'&&css.filter==='none'&&!css.slider,JSON.stringify(css));
+chk('high contrast: main text #f3f0e8 (Skin 10) → #ffffff; no body filter; no brightness slider',css.n==='#f3f0e8'&&css.h==='#ffffff'&&css.filter==='none'&&!css.slider,JSON.stringify(css));
 
 // Settings screen line follows fold/unfold without leaving the page.
 await p.evaluate(()=>gotoPage('settings'));

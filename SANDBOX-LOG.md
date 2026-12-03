@@ -5,6 +5,33 @@ Versions: `V{Main base}-r{n}`. Deploy set per release: `RTI-SEN-Ballistic-Calcul
 
 ---
 
+## V2.18.1-r1-redesign — Skin 10 "Ultimate" as the default look
+
+**Owner request (2026-12-03).** Copy current Main into the sandbox, build the proposed changes with Skin 10 as the new default skin (no other skins yet), remake the logo in the Skin 10 style, publish.
+
+**Change (UI only — solver, formulas, drag tables, device protocols untouched; every number shown comes from `renderQuick → solveShot`).**
+- **Look:** graphite background, one amber for elevation, one cyan for wind (they differ in lightness as well as hue); condensed Archivo numerals, Inter text, JetBrains Mono figures. Colour defaults (Settings → Colours) and the reticle / chart colours follow. New logo (trajectory into a crosshair + wind strokes) in the header and as app icons.
+- **Bottom bar fixed:** Shoot · Plan (dope) · Gear · More. The "Bottom bar" settings panel is gone; a stored bar from Main is ignored. Profiles and devices light Gear.
+- **Shoot (new default layout "Ultimate", seeded once, first and in use; old layouts kept):** big dial answer (direction, value in the scope's unit, clicks + turns) next to the wind hold (R/L); chips for warnings (transonic etc.), time of flight, impact velocity, angle, reticle. Range card: drag tape, tap the number for a keypad sheet (± steps, recent ranges, rangefinder). Wind button opens a clock-face sheet (hours, ± speed, presets, live/manual). **Wind seen from above:** shooter at the bottom, target at the top, animated streaks blowing the way each station's wind blows, bullet path, station grid beside it (inner screen / PC: in the right pane).
+- **Reticle page:** Dial + hold wind / Hold all / Dial all, with numbered steps. Hold marks use **target placement** (hold right → put the target on the mark left of centre), as agreed.
+- **Gear page:** what's in use (rifle, scope, ammo with BC badge, zero, weather), other rifles one tap to use, devices, all profiles.
+- **More:** tools by what they do; **Advanced mode** switch reveals Design Bench, Formulas, Shoot layouts. **Skins** page (Ultimate active, five candidates shown as coming).
+- **Settings:** Basic (Display, Units, Field, Data storage) / Advanced (the rest).
+- **First-run wizard** "your rifle in 60 seconds": calibre (air + firearm), MV, sight height, zero, click → makes a scope (no reticle: dial only) + rifle; ammo search or add your own (maker BC, labelled not trued); weather. Opened from the setup card, never forced.
+- **Missing BC typed in the ammo picker** (G7/G1, comma or point), labelled "maker BC, not trued" — trajectory stays blocked until a BC exists, as before.
+- **Long-range firearms:** distance limit 1500 → **3500 m**; MV limit 600 → **1500 m/s** (rifle form, MV–temp, chrono, import ranges); firearm calibres (.224, 6 mm, 6.5 mm, 7 mm, .308, .338, .375, .408, .416, .50) in the rifle and projectile forms. No physics change: G7/G1 tables already cover supersonic; transonic warnings unchanged.
+- New stored settings (whitelisted): `ultDefault`, `advMode`, `setTab`, `retMode`, `uRecent`, `wizDone`.
+
+**Flag (not changed).** The *Classic* Home reticle draws the wind hold dot on the aim side while elevation uses target placement. The new Reticle page uses target placement for both. Main should decide which convention its Home reticle uses.
+
+**Tests.** New `skin10test.js` (40). Updated for the intended UI changes: `domtest` (fixed bar, More 10 items / 13 in Advanced mode, Advanced via More), `customtest` (fixed bar replaces choosable bar), `layouttest`, `splittest`, `windmodtest`, `devicetest`, `fieldtest`, `homelayouttest` (set Ultimate aside and test the Field / Classic layouts as before; 24 modules; distance clamp 3500 m; header "Shoot"), `formulatest` / `benchtest` (Advanced mode), `helptest` (Bottom bar panel gone), `themetest` (new default colours), `rendertest` (new text colour; Settings scroll check on Advanced), `typetest` (+ Gear, Reticle, Skins pages), `labradartest` (MV limit 1500). `runtests.js` unchanged and green.
+
+**Verify.** Every suite in `tests/README.md` green except `bcmigtest.js` 10/1 (pre-existing on Main V2.18.1, unchanged). Chromium 412 / 780 / 1440 px: no sideways scroll, no console errors.
+
+**Files.** `index.html`, `RTI-SEN-Ballistic-Calculator-V2.18.1-r1-redesign.html` (identical), `sw.js` (CACHE `sen-sandbox-v2.18.1-r1-redesign`), `manifest.json` (colours), `icon-192.png`, `icon-512.png`, `tests/*`, this file, `README.md`.
+
+---
+
 ## V2.18.1-redesign — fresh base: Main V2.18.1
 
 **Owner request (2026-12-03).** Start the redesign (Skin 10) from the current Main.

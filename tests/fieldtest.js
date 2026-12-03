@@ -40,6 +40,8 @@ w.eval(`Bus.setRifle(DB.rifles.find(r=>/\\.25/.test(r.name)).id);Bus.setProj(DB.
   Bus.setWx('cur',DB.weathers[0].id);Bus.setWx('zero',DB.weathers[0].id);S.mv=255;Bus.setWind(3,90,'manual');S.dist_m=100;Bus.notify();`);await wait(40);
 
 // 1. Field layout seeded once, at the end; its modules
+chk('r1 Skin 10: Ultimate seeded once, first and in use; Field kept as "Default" second',J(w,"APP.layouts.filter(l=>l.tpl==='ultimate').length")===1&&J(w,'APP.layouts.map(l=>l.name).slice(0,2)').join()==='Ultimate,Default'&&J(w,'activeLayout().name')==='Ultimate'&&w.eval('APP.ultDefault')===true);
+w.eval("APP.layouts=APP.layouts.filter(l=>l.tpl!=='ultimate');useLayout(APP.layouts[0].id)");await wait(40);   // r1: the rest tests the Field layout, as before
 chk('Field layout (named "Default") is seeded once, first and in use',J(w,"APP.layouts.filter(l=>l.tpl==='field').length")===1&&J(w,'APP.layouts[0].name')==='Default'&&J(w,'activeLayout().name')==='Default'&&w.eval('APP.fieldDefault')===true);
 w.eval(`useLayout(APP.layouts.find(l=>l.tpl==='default').id)`);await wait(40);
 chk('Classic (the pre-r1 Home) shows no Field module',J(w,'activeLayout().name')==='Classic'&&['home-summary','home-answer','home-distance','home-devices'].every(id=>$(w,id).classList.contains('mod-off'))&&!$(w,'home-dash').classList.contains('ans-on'));
@@ -106,8 +108,8 @@ await holdDrag(w,fd,[[36,-6]]);
 chk('mostly-sideways drag with a little lift → +3 m, never a jump of 10',w.eval('S.dist_m')===128,w.eval('S.dist_m'));
 w.eval('S.dist_m=3;Bus.notify();renderQuick()');await holdDrag(w,fd,[[-100,0]]);
 chk('clamped at 1 m',w.eval('S.dist_m')===1);
-w.eval('S.dist_m=1495;Bus.notify();renderQuick()');await holdDrag(w,fd,[[0,-64]]);
-chk('clamped at 1500 m',w.eval('S.dist_m')===1500);
+w.eval('S.dist_m=3495;Bus.notify();renderQuick()');await holdDrag(w,fd,[[0,-64]]);
+chk('clamped at 3500 m (r1: long-range firearms)',w.eval('S.dist_m')===3500);
 w.eval(`setUnit('range','yd');S.dist_m=100;Bus.notify();renderQuick()`);await wait(20);
 await holdDrag(w,fd,[[24,0]]);
 chk('in yards: 109 yd + 2 → 111 yd stored as metres',Math.abs(w.eval('S.dist_m')-111*0.9144)<1e-9&&txt(w,'fd-val')==='111',w.eval('S.dist_m'));
@@ -169,7 +171,7 @@ chk('angle sheet sets Home angle 20°, answer re-solved',$(w,'home-angle').value
 
 // 8. Header, layout sheet, text only, no errors
 w.eval(`gotoPage('traj')`);const h1=txt(w,'hdr-page');w.eval(`gotoPage('settings')`);const h2=txt(w,'hdr-page');w.eval(`gotoPage('home')`);
-chk('header shows the page name (Trajectory, Settings, Home)',h1==='Advanced · Trajectory'&&h2==='Settings'&&txt(w,'hdr-page')==='Home');
+chk('header shows the page name (Trajectory, Settings, Shoot — r1)',h1==='Advanced · Trajectory'&&h2==='Settings'&&txt(w,'hdr-page')==='Shoot');
 w.eval('openLayoutSheet()');const on=w.document.querySelector('#sbox .navsheet button.on'),cs=w.getComputedStyle(on);
 chk('layout sheet: active layout readable (text colour ≠ background)',on.textContent==='Default'&&cs.color!==cs.backgroundColor,cs.color+' on '+cs.backgroundColor);
 w.eval('closeSheet()');

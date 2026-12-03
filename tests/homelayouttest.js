@@ -20,6 +20,7 @@ async function open(file,ls,screen=[390,866]){
   await wait(700);
   // V2.11.0: the Field layout (named "Default") is in use. This suite checks the pre-V2.11.0 Home ("Classic"), so a
   // fresh install is put back to Classic first with the new Default last — the other layouts keep their positions.
+  if(!ls&&w.eval("typeof APP==='object'&&!!APP.ultDefault"))w.eval("APP.layouts=APP.layouts.filter(l=>l.tpl!=='ultimate')");   // r1: Skin 10's Ultimate set aside
   if(!ls&&w.eval("typeof APP==='object'&&!!APP.fieldDefault"))w.eval("APP.layouts.push(APP.layouts.shift());useLayout(APP.layouts[0].id)");
   all.push(w);return w;
 }
@@ -130,7 +131,7 @@ w.eval(`activeLayout().name='<img src=x id=pwn>';applyHomeLayout();gotoPage('lay
 chk('layout names are text, never HTML',!w.document.getElementById('pwn')&&/<img/.test(txt(w,'home-layout-name')));
 w.eval('closeSheet()');
 const g=J(w,`normLayout({id:5,name:'x'.repeat(99),mods:[{id:'evil'},{id:'chrono',on:1},{id:'chrono',on:0},null],set:{dist:-3,timerMin:'a',shots:1e9}})`);
-chk('garbage layout normalised (known modules once each, sane settings)',g.mods.length===20&&g.mods[0].id==='chrono'&&g.mods[0].on===true&&g.name.length===40&&g.set.dist===null&&g.set.timerMin===20&&g.set.shots===999&&typeof g.id==='string');
+chk('garbage layout normalised (known modules once each, sane settings)',g.mods.length===24&&   /* r1: + 4 Skin 10 modules */ g.mods[0].id==='chrono'&&g.mods[0].on===true&&g.name.length===40&&g.set.dist===null&&g.set.timerMin===20&&g.set.shots===999&&typeof g.id==='string');
 
 const errs=all.flatMap(x=>x.errs);
 chk('ZERO uncaught errors',errs.length===0,errs.slice(0,3).join(' / '));

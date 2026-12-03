@@ -36,6 +36,8 @@ w.eval(`Bus.setRifle(DB.rifles.find(r=>/\\.25/.test(r.name)).id);Bus.setProj(DB.
   Bus.setWx('cur',DB.weathers[0].id);Bus.setWx('zero',DB.weathers[0].id);S.mv=255;S.dist_m=100;Bus.notify();`);await wait(30);
 
 // 0. Field is the default; the old Home is "Classic"
+chk('r1 Skin 10: fresh install has Ultimate first and in use',J('APP.layouts.map(l=>l.name)').join()==='Ultimate,Default,Classic,Benchrest 50 m,Benchrest 100 m,PRS,Big bore'&&J('activeLayout().name')==='Ultimate');
+w.eval("APP.layouts=APP.layouts.filter(l=>l.tpl!=='ultimate');useLayout(APP.layouts[0].id)");await wait(30);   // r1: the device row is tested on the Field layout, as before
 chk('fresh install: Field layout first as "Default" and in use, the old Home is "Classic"',J('APP.layouts.map(l=>l.name)').join()==='Default,Classic,Benchrest 50 m,Benchrest 100 m,PRS,Big bore'&&J('activeLayout().name')==='Default'&&w.eval('APP.fieldDefault')===true,J('APP.layouts.map(l=>l.name)').join());
 const vis=[...$('page-home').children].filter(e=>e.id&&!e.classList.contains('mod-off')&&!['home-layout-bar','home-setup'].includes(e.id)).map(e=>e.id).join();
 chk('Field shows the device row under Distance',vis==='home-summary,home-answer,home-distance,home-devices,home-dash,home-turret-panel',vis);

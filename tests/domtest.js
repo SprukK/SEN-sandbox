@@ -26,20 +26,22 @@ chk('clicking More throws nothing',errs.length===before,errs.slice(before).join(
 const sheetOpen=$('#sheet').classList.contains('open');
 chk('More opens the sheet',sheetOpen);
 const items=$$('#sbox .navsheet button');
-chk('More sheet lists 9 pages (V2.6.0: + Design Bench)',items.length===9,items.map(b=>b.dataset.page).join(','));
+chk('More sheet lists 10 pages (r1 Skin 10: 7 tools + 3 app; Bench, Formulas, Layouts behind Advanced mode)',items.length===10,items.map(b=>b.dataset.page).join(','));
 
 // 2. every More item navigates
 let navFails=[];
-for(const id of ['stab','bench','truing','holds','profiles','sensors','settings']){
+click($('#nav-more'));click($('#sbox .u-tog'));   // r1: Advanced mode on → Bench, Formulas, Layouts listed
+chk('Advanced mode adds Bench, Formulas, Layouts',$$('#sbox .navsheet button').length===13);w.closeSheet();
+for(const id of ['stab','bench','truing','holds','profiles','sensors','settings','reticle','skins']){
   click($('#nav-more'));
   const b=$$('#sbox .navsheet button').find(x=>x.dataset.page===id);
   if(!b){navFails.push(id+':missing');continue;}
   const e0=errs.length; click(b);
   if(errs.length!==e0)navFails.push(id+':threw');
   else if(!$('#page-'+id).classList.contains('active'))navFails.push(id+':not-active');
-  else if(!$('#nav-more').classList.contains('on'))navFails.push(id+':more-not-lit');
+  else if(!(id==='profiles'||id==='sensors'?$$('#nav button[data-page]').find(x=>x.dataset.page==='gear').classList.contains('on'):$('#nav-more').classList.contains('on')))navFails.push(id+':tab-not-lit');   // r1: profiles / devices light Gear
 }
-chk('all 6 More pages navigate + light More',navFails.length===0,navFails.join(' '));
+chk('all More pages navigate + light More (profiles, sensors: Gear)',navFails.length===0,navFails.join(' '));
 chk('sheet closes after choosing',!$('#sheet').classList.contains('open'));
 
 // 3. bottom-bar tabs still work
@@ -49,17 +51,18 @@ for(const b of $$('#nav button[data-page]')){
   if(errs.length!==e0)barFails.push(b.dataset.page+':threw');
   else if(!$('#page-'+b.dataset.page).classList.contains('active'))barFails.push(b.dataset.page+':not-active');
 }
-chk('all bar tabs with a page navigate (V2.11.0 r6: Home · Wind · Dope)',barFails.length===0&&$$('#nav button[data-page]').map(b=>b.dataset.page).join()==='home,wind,dope',barFails.join(' ')+' '+$$('#nav button[data-page]').map(b=>b.dataset.page).join());
+chk('all bar tabs with a page navigate (r1 Skin 10: Shoot · Plan · Gear)',barFails.length===0&&$$('#nav button[data-page]').map(b=>b.dataset.page).join()==='home,dope,gear',barFails.join(' ')+' '+$$('#nav button[data-page]').map(b=>b.dataset.page).join());
 // V2.11.0 r6: Advanced = Trajectory + Shot solver as sub-tabs, reopens the last one
-{const e0=errs.length,adv=$('#nav-adv');click(adv);
- const t1=$('#page-traj').classList.contains('active')&&adv.classList.contains('on');
+// r1 Skin 10: Advanced (Trajectory & solver) lives in More → Tools; More stays lit on it
+{const e0=errs.length,adv=()=>{click($('#nav-more'));click($$('#sbox .navsheet button').find(b=>b.dataset.page==='adv'));},more=$('#nav-more');adv();
+ const t1=$('#page-traj').classList.contains('active')&&more.classList.contains('on');
  click($$('#page-traj .advtabs button').find(b=>b.dataset.adv==='solver'));
- const t2=$('#page-solver').classList.contains('active')&&adv.classList.contains('on')&&$$('#page-solver .advtabs button.on').map(b=>b.dataset.adv).join()==='solver';
- click($$('#nav button[data-page]').find(b=>b.dataset.page==='home'));const t3=!adv.classList.contains('on');
- click(adv);const t4=$('#page-solver').classList.contains('active');
- chk('Advanced tab: Trajectory first, Shot solver sub-tab, stays lit, reopens the last sub-tab',t1&&t2&&t3&&t4&&errs.length===e0,[t1,t2,t3,t4].join());
+ const t2=$('#page-solver').classList.contains('active')&&more.classList.contains('on')&&$$('#page-solver .advtabs button.on').map(b=>b.dataset.adv).join()==='solver';
+ click($$('#nav button[data-page]').find(b=>b.dataset.page==='home'));const t3=!more.classList.contains('on');
+ adv();const t4=$('#page-solver').classList.contains('active');
+ chk('Advanced (More → Trajectory & solver): Trajectory first, Shot solver sub-tab, More stays lit, reopens the last sub-tab',t1&&t2&&t3&&t4&&errs.length===e0,[t1,t2,t3,t4].join());
  click($$('#page-solver .advtabs button').find(b=>b.dataset.adv==='traj'));}
-chk('More unlit on a bar page',!$('#nav-more').classList.contains('on'));
+click($$('#nav button[data-page]').find(b=>b.dataset.page==='dope'));chk('More unlit on a bar page (Plan)',!$('#nav-more').classList.contains('on'));
 
 // 4. act-bar chips open pickers
 click($$('#nav button[data-page]').find(b=>b.dataset.page==='home'));

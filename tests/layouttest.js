@@ -20,6 +20,7 @@ async function open(screen){
     beforeParse(w){setScreen(w,screen);w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});
   const w=dom.window;w.errs=[];w.addEventListener('error',e=>w.errs.push(e.message));
   await wait(700);
+  w.eval("/* r1: the pre-Skin-10 layouts (Field in use) */APP.layouts=APP.layouts.filter(l=>l.tpl!=='ultimate');useLayout(APP.layouts[0].id);");
   w.eval(`Bus.setRifle(DB.rifles[0].id);Bus.setProj(DB.projectiles.find(p=>/Queen/.test(p.name)).id);Bus.setWx('cur',DB.weathers[0].id);Bus.setWx('zero',DB.weathers[0].id);S.dist_m=150;Bus.notify();`);
   await wait(50);return w;
 }
@@ -60,9 +61,9 @@ chk('turret panel works from the rail',/5/.test(w.document.getElementById('ht-el
 w.eval("turretReset();setTurretMode('match')");
 
 // 5. Every tab still works in two-pane mode.
-let bad=[];for(const p of ['home','traj','solver','wind','dope','stab','bench','truing','holds','profiles','sensors','layouts','formulas','settings']){const e0=w.errs.length;w.eval(`gotoPage('${p}')`);if(w.errs.length!==e0||!w.document.getElementById('page-'+p).classList.contains('active'))bad.push(p);}
+let bad=[];for(const p of ['home','traj','solver','wind','dope','stab','bench','truing','holds','profiles','sensors','layouts','formulas','settings','gear','reticle','skins']){const e0=w.errs.length;w.eval(`gotoPage('${p}')`);if(w.errs.length!==e0||!w.document.getElementById('page-'+p).classList.contains('active'))bad.push(p);}
 w.eval("openMore()");const more=w.document.querySelectorAll('#sbox .navsheet button').length;w.eval('closeSheet()');
-chk('all 14 tabs and the More sheet work with the rail',bad.length===0&&more===9,bad.join(','));
+chk('all 17 tabs (r1: + Gear, Reticle, Skins) and the More sheet (10 items) work with the rail',bad.length===0&&more===10,bad.join(','));
 
 // 6. Rotation keeps the layout; folding back restores the exact original order.
 w.eval("gotoPage('home')");   // V2.7.0: the solution rail is Home's pane (Settings is single column)
