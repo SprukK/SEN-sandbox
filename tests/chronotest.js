@@ -9,7 +9,7 @@ const FILE=process.argv[2];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0;
 const chk=(n,ok,extra)=>{console.log((ok?'  PASS  ':'  FAIL  ')+n+(extra?'   '+extra:''));ok?pass++:fail++;};
-const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',
+const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/?numfmt=point',
   beforeParse(w){w.alert=()=>{};w.confirm=()=>true;w.scrollTo=()=>{};
     w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});
 const w=dom.window;w.errs=[];w.addEventListener('error',e=>w.errs.push(e.message));
@@ -89,7 +89,7 @@ chk('summary that does not match the shots (file left one out) → warning',/Xer
 $('ch-str').value='#,SPEED (KMH)\n1,300';w.eval('chReadString()');
 chk('unknown speed unit refused',/Unknown speed unit "KMH"/.test($('ch-msg').textContent));
 $('ch-str').value='a,b\n1,2';w.eval('chReadString()');
-chk('plain numbers that are not a Xero file stay typed numbers ("a" refused)',/"a" is not a velocity/.test($('ch-msg').textContent));
+chk('plain numbers that are not a Xero file stay typed numbers ("a" refused)',/"a(,b)?" is not a velocity/.test($('ch-msg').textContent));
 // ── exclusion ─────────────────────────────────────────────────────────────────────────────────────
 $('ch-str').value=xeroCsv(FPS);w.eval('chReadString()');
 $('ch-res').querySelectorAll('.chshot')[28].click();   // shot 29: 277.7 fps, the slowest

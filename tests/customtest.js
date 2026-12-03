@@ -1,4 +1,4 @@
-// Customisation test (SEN-sandbox r8): choosable bottom bar, drag to reorder Home modules, and a separate
+// Customisation test (V2.11.0 r8): choosable bottom bar, drag to reorder Home modules, and a separate
 // module order for the inner (unfolded) screen.
 // Bar: default Home · Advanced · Wind · Dope · More (More sheet = the other 9 pages); a slot takes any page,
 // choosing one already on the bar swaps them; a page off the bar lights More and is in its sheet (Advanced
@@ -14,7 +14,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0;
 const chk=(n,ok,extra)=>{console.log((ok?'  PASS  ':'  FAIL  ')+n+(extra?'   '+extra:''));ok?pass++:fail++;};
 async function open(ls,W=412,H=915){
-  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',
+  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/?numfmt=point',
     beforeParse(w){Object.defineProperty(w,'innerWidth',{configurable:true,value:W});Object.defineProperty(w,'innerHeight',{configurable:true,value:H});
       w.alert=()=>{};w.confirm=()=>true;w.scrollTo=()=>{};if(ls)w.localStorage.setItem(SK,ls);
       w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});

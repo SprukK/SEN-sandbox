@@ -1,6 +1,6 @@
-// Polish test (SEN-sandbox r10): Truing sub-tabs, empty right-pane hint, wide-table hint, profile ⋯ menu,
+// Polish test (V2.11.0 r10): Truing sub-tabs, empty right-pane hint, wide-table hint, profile ⋯ menu,
 // flatter panels.
-// Truing: four tools tagged, one shown at a time (also in the right pane), remembered, Velocity first by default.
+// Truing: four tools tagged (V2.16.2: Velocity has its projectile bar on top, so three blocks), one shown at a time (also in the right pane), remembered, Velocity first by default.
 // Empty pane: shows what will appear, per page / tool; hides once a result is there. Tables: a table wider than
 // its box gets the fade + "swipe" hint (inside the box), gone at the right end. Profiles: ☆ stays, the other
 // four actions move into a ⋯ sheet that runs the original buttons; tapping the name edits. Panels: sections,
@@ -13,7 +13,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0;
 const chk=(n,ok,extra)=>{console.log((ok?'  PASS  ':'  FAIL  ')+n+(extra?'   '+extra:''));ok?pass++:fail++;};
 async function open(ls,W=412,H=915){
-  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',
+  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/?numfmt=point',
     beforeParse(w){Object.defineProperty(w,'innerWidth',{configurable:true,value:W});Object.defineProperty(w,'innerHeight',{configurable:true,value:H});
       w.alert=()=>{};w.confirm=()=>true;w.scrollTo=()=>{};w.prompt=(q,d)=>d||'Test';if(ls)w.localStorage.setItem(SK,ls);
       w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});
@@ -29,7 +29,7 @@ w.eval(`Bus.setRifle(DB.rifles.find(r=>/\\.25/.test(r.name)).id);Bus.setProj(DB.
 // 1. Truing sub-tabs
 w.eval(`gotoPage('truing')`);await wait(30);
 const groups=k=>[...w.document.querySelectorAll('body [data-tt="'+k+'"]')].map(e=>e.id||e.className.split(' ')[0]);
-chk('four Truing tools tagged: Velocity, Impacts, BC / SD, MV–temp',groups('vel').length===2&&groups('imp').length===2&&groups('bc').length===3&&groups('mvt').length===3,['vel','imp','bc','mvt'].map(k=>k+':'+groups(k).join('+')).join(' '));
+chk('four Truing tools tagged: Velocity, Impacts, BC / SD, MV–temp',groups('vel').length===3&&groups('imp').length===2&&groups('bc').length===3&&groups('mvt').length===3,['vel','imp','bc','mvt'].map(k=>k+':'+groups(k).join('+')).join(' '));
 chk('Velocity first by default, its tab selected',w.document.documentElement.dataset.tt==='vel'&&w.document.querySelector('.trtabs button.on').dataset.trt==='vel');
 chk('CSS shows only the chosen tool (page and right pane)',/html\[data-tt="vel"\] \[data-tt\]:not\(\[data-tt="vel"\]\)/.test(css)&&/html\[data-tt="mvt"\] \[data-tt\]:not\(\[data-tt="mvt"\]\)\{display:none!important\}/.test(css));
 [...w.document.querySelectorAll('.trtabs button')].find(b=>b.dataset.trt==='imp').click();await wait(20);
@@ -70,7 +70,7 @@ w.eval(`gotoPage('profiles')`);await wait(30);w.eval('profMenus()');
 const row=w.document.querySelector('#pl-rifles .pitem'),vis=[...row.querySelectorAll('.pacts button')].filter(b=>!b.classList.contains('dup-hide')).map(b=>b.textContent);
 chk('profile row: ☆ and ⋯ visible, Edit / Clone / Share / ✕ moved behind ⋯',vis.join()==='☆,⋯'&&['[data-e]','[data-c]','[data-sh]','[data-d]'].every(s=>row.querySelector(s).classList.contains('dup-hide')),vis.join());
 row.querySelector('.pmenu').click();await wait(20);
-chk('⋯ → sheet titled with the profile: Edit, Clone, Share, Delete',/RTI Mora \.25/.test(w.document.querySelector('#sbox h3').textContent)&&[...w.document.querySelectorAll('#sbox .flist button')].map(b=>b.textContent).join()==='Edit,Clone,Share,Delete');
+chk('⋯ → sheet titled with the profile: Edit, Clone, Share, Save to Drive (V2.13.0), Delete',/RTI Mora \.25/.test(w.document.querySelector('#sbox h3').textContent)&&[...w.document.querySelectorAll('#sbox .flist button')].map(b=>b.textContent).join()==='Edit,Clone,Share,Save to Drive,Delete');
 const n0=w.eval('DB.rifles.length');[...w.document.querySelectorAll('#sbox .flist button')].find(b=>b.textContent==='Clone').click();await wait(30);
 chk('…Clone runs the original action (one more rifle) and closes the sheet',w.eval('DB.rifles.length')===n0+1&&!$('sheet').classList.contains('open'));
 w.eval('profMenus()');

@@ -1,4 +1,4 @@
-// Field screen test (SEN-sandbox r1): the "Field" Home layout — session summary, answer, distance.
+// Field screen test (V2.11.0 r1): the "Field" Home layout — session summary, answer, distance.
 // Answer = the solver (metric and yards), status line carried over, summary sheet = the chip pickers,
 // distance tap → number sheet whose unit switch IS Settings → Range, hold + drag (±1 sideways, ±10 up/down,
 // dominant axis, clamps, yards), a move before the hold does nothing, pointercancel keeps the value,
@@ -12,7 +12,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0;
 const chk=(n,ok,extra)=>{console.log((ok?'  PASS  ':'  FAIL  ')+n+(extra?'   '+extra:''));ok?pass++:fail++;};
 async function open(ls){
-  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',
+  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/?numfmt=point',
     beforeParse(w){Object.defineProperty(w,'innerWidth',{configurable:true,value:412});Object.defineProperty(w,'innerHeight',{configurable:true,value:915});   // phone screen (jsdom's default is a two-pane wide screen)
       w.alert=()=>{};w.confirm=()=>true;w.scrollTo=()=>{};if(ls)w.localStorage.setItem(SK,ls);
       w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});
@@ -40,7 +40,7 @@ w.eval(`Bus.setRifle(DB.rifles.find(r=>/\\.25/.test(r.name)).id);Bus.setProj(DB.
   Bus.setWx('cur',DB.weathers[0].id);Bus.setWx('zero',DB.weathers[0].id);S.mv=255;Bus.setWind(3,90,'manual');S.dist_m=100;Bus.notify();`);await wait(40);
 
 // 1. Field layout seeded once, at the end; its modules
-chk('r2: Field is seeded once, first and in use',J(w,"APP.layouts.filter(l=>l.tpl==='field').length")===1&&J(w,'APP.layouts[0].name')==='Field'&&J(w,'activeLayout().name')==='Field'&&w.eval('APP.fieldDefault')===true);
+chk('Field layout (named "Default") is seeded once, first and in use',J(w,"APP.layouts.filter(l=>l.tpl==='field').length")===1&&J(w,'APP.layouts[0].name')==='Default'&&J(w,'activeLayout().name')==='Default'&&w.eval('APP.fieldDefault')===true);
 w.eval(`useLayout(APP.layouts.find(l=>l.tpl==='default').id)`);await wait(40);
 chk('Classic (the pre-r1 Home) shows no Field module',J(w,'activeLayout().name')==='Classic'&&['home-summary','home-answer','home-distance','home-devices'].every(id=>$(w,id).classList.contains('mod-off'))&&!$(w,'home-dash').classList.contains('ans-on'));
 w.eval(`useLayout(APP.layouts.find(l=>l.tpl==='field').id)`);await wait(40);
@@ -55,9 +55,9 @@ chk('inner screen (780 px): reticle + turret in the second pane, summary / answe
 // r1 → r2 upgrade: a store from r1 (Default in use, Field last, no device row) → Field first, in use, devices under Distance
 const old=JSON.parse(w.localStorage.getItem(SK)||'null');
 if(old&&old.app2){const a2=old.app2,F=a2.layouts.find(l=>l.tpl==='field');a2.layouts=a2.layouts.filter(l=>l!==F).map(l=>l.tpl==='default'?{...l,name:'Default'}:l);
-  F.mods=F.mods.filter(m=>m.id!=='devices').concat([{id:'devices',on:false}]);a2.layouts.push(F);a2.layoutId=a2.layouts[0].id;delete a2.fieldDefault;a2.fieldSeeded=true;
+  F.mods=F.mods.filter(m=>m.id!=='devices').concat([{id:'devices',on:false}]);F.name='Field';a2.layouts.push(F);a2.layoutId=a2.layouts[0].id;delete a2.fieldDefault;a2.fieldSeeded=true;
   const u=await open(JSON.stringify(old));
-  chk('r1 store upgraded: Field first and in use, devices under Distance, Default renamed Classic',J(u,'APP.layouts.map(l=>l.name)').join()==='Field,Classic,Benchrest 50 m,Benchrest 100 m,PRS,Big bore'&&J(u,'activeLayout().name')==='Field'&&J(u,"activeLayout().mods.filter(m=>m.on).map(m=>m.id)").join()==='summary,answer,distance,devices,solution,turret',J(u,"activeLayout().mods.filter(m=>m.on).map(m=>m.id)").join());
+  chk('sandbox r1 store upgraded: Field first, renamed Default, in use, devices under Distance, old Default renamed Classic',J(u,'APP.layouts.map(l=>l.name)').join()==='Default,Classic,Benchrest 50 m,Benchrest 100 m,PRS,Big bore'&&J(u,'activeLayout().name')==='Default'&&J(u,"activeLayout().mods.filter(m=>m.on).map(m=>m.id)").join()==='summary,answer,distance,devices,solution,turret',J(u,"activeLayout().mods.filter(m=>m.on).map(m=>m.id)").join());
 }else chk('r1 store upgraded (store not readable in this run)',false);
 // 2. Answer = solver, metric and yards; status carried over
 const solved=()=>J(w,`(()=>{const tr=homeTraj(),z=zeroConds(),sc=rifleScope(getRifle()),s=solveShot(tr.pts,nearestPt,z.range,S.dist_m,0,S.wind.speed,S.wind.dir,S.mv,sc?.clickStepMrad||0.1,z.wSpd,z.wDir);
@@ -133,7 +133,7 @@ const ai=$(w,'sh-angle');ai.value='20';ai.dispatchEvent(new w.KeyboardEvent('key
 chk('angle sheet sets Home angle 20°, answer re-solved',$(w,'home-angle').value==='20'&&txt(w,'fd-angle')==='Angle 20°'&&txt(w,'fa-elev')===txt(w,'home-elev'));
 
 // 7b. On-screen keyboard: sheets sit above it (--kb = window height − visual viewport height)
-{const dom2=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',
+{const dom2=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/?numfmt=point',
   beforeParse(v){Object.defineProperty(v,'innerWidth',{configurable:true,value:412});Object.defineProperty(v,'innerHeight',{configurable:true,value:915});v.alert=()=>{};v.scrollTo=()=>{};
     const vv=new v.EventTarget();vv.height=915;vv.offsetTop=0;v.visualViewport=vv;
     v.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});
@@ -147,7 +147,7 @@ chk('angle sheet sets Home angle 20°, answer re-solved',$(w,'home-angle').value
  chk('…the sheet box sits on --kb and its height leaves room for it',/\.sbox\{bottom:var\(--kb,0px\);max-height:calc\(84vh - var\(--kb,0px\)\)\}/.test(css));}
 
 // 7c. Divider between the panes (inner screen): drag 30–70 %, double-tap reset, remembered
-{const d2=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',
+{const d2=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/?numfmt=point',
   beforeParse(v){Object.defineProperty(v,'innerWidth',{configurable:true,value:780});Object.defineProperty(v,'innerHeight',{configurable:true,value:720});v.alert=()=>{};v.scrollTo=()=>{};
     v.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});
  const v=d2.window;await wait(700);const root=v.document.documentElement,dv=v.document.getElementById('pane-div');
@@ -158,7 +158,7 @@ chk('angle sheet sets Home angle 20°, answer re-solved',$(w,'home-angle').value
  p('pointermove',740);const lo=v.eval('APP.railW');p('pointermove',20);const hi=v.eval('APP.railW');p('pointerup',20);
  chk('clamped to 30 % … 70 %',lo===0.3&&hi===0.7&&!dv.classList.contains('drag'),lo+' / '+hi);
  v.eval('saveDB()');await wait(50);
- const d3=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',
+ const d3=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/?numfmt=point',
    beforeParse(x){Object.defineProperty(x,'innerWidth',{configurable:true,value:780});Object.defineProperty(x,'innerHeight',{configurable:true,value:720});x.alert=()=>{};x.scrollTo=()=>{};
      x.localStorage.setItem(SK,v.localStorage.getItem(SK));x.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});
  await wait(700);
@@ -171,7 +171,7 @@ chk('angle sheet sets Home angle 20°, answer re-solved',$(w,'home-angle').value
 w.eval(`gotoPage('traj')`);const h1=txt(w,'hdr-page');w.eval(`gotoPage('settings')`);const h2=txt(w,'hdr-page');w.eval(`gotoPage('home')`);
 chk('header shows the page name (Trajectory, Settings, Home)',h1==='Advanced · Trajectory'&&h2==='Settings'&&txt(w,'hdr-page')==='Home');
 w.eval('openLayoutSheet()');const on=w.document.querySelector('#sbox .navsheet button.on'),cs=w.getComputedStyle(on);
-chk('layout sheet: active layout readable (text colour ≠ background)',on.textContent==='Field'&&cs.color!==cs.backgroundColor,cs.color+' on '+cs.backgroundColor);
+chk('layout sheet: active layout readable (text colour ≠ background)',on.textContent==='Default'&&cs.color!==cs.backgroundColor,cs.color+' on '+cs.backgroundColor);
 w.eval('closeSheet()');
 w.eval(`getRifle().name='<img src=x id=pwn>';renderQuick();openSummarySheet()`);
 chk('summary and its sheet are text, never HTML',!w.document.getElementById('pwn')&&/<img/.test(txt(w,'fsum-txt')));

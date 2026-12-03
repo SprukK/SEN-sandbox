@@ -5,6 +5,20 @@ Versions: `V{Main base}-r{n}`. Deploy set per release: `RTI-SEN-Ballistic-Calcul
 
 ---
 
+## V2.18.1-redesign — fresh base: Main V2.18.1
+
+**Owner request (2026-12-03).** Start the redesign (Skin 10) from the current Main.
+
+**Change.**
+- `index.html` = Main V2.18.1 (764bd3c) with only the sandbox names changed: IndexedDB `sen_sandbox`, localStorage `sen_sandbox_v1` / `sen_sandbox_migrated` / `sen_sandbox_unreadable`, BroadcastChannel `sen_sandbox`, header "SEN·Sandbox", live version strings `SEN Sandbox V2.18.1-redesign`. Physics, data schema and device code byte-identical to Main.
+- `sw.js` = Main's worker with the cache `sen-sandbox-v2.18.1-redesign`; it deletes only `sen-sandbox-*` caches (never Main's or the Lab's).
+- `tests/` = Main's suites with the sandbox storage names; migration suites read old Main builds under Main's key (`OLD_SK`); `swtest.js` checks the sandbox cache rules; `drivetest.js` accepts the sandbox version string.
+- Old V2.10.0-r* builds moved to `archive/`.
+
+**Verify.** Every suite in `tests/README.md` green, as on Main — except `bcmigtest.js` 10/1, which fails identically on Main V2.18.1 (pre-existing, King G1 true-back; not touched here).
+
+---
+
 ## V2.10.0-r11 — Colours: eight user colours, the rest derived
 
 **Owner request (2026-11-04).** Let the user change the colours. Owner rulings: eight colours (not all ~15), no Night-red / Daylight presets, the reticle follows the colours.

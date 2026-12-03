@@ -1,4 +1,4 @@
-// Device row test (SEN-sandbox r2): Weather · Range · Chrono pills on the Field layout.
+// Device row test (V2.11.0 r2): Weather · Range · Chrono pills on the Field layout.
 // Uses connected-device stand-ins (the real connect paths are covered by calypsotest, multicaltest,
 // rangefindertest and labradartest) and feeds them through the app's real handlers: calypsoParse for
 // :WU wind, rfFrame for rangings, lrShot for LabRadar shots. Checks the four pill states, tap = pause /
@@ -13,7 +13,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let pass=0,fail=0;
 const chk=(n,ok,extra)=>{console.log((ok?'  PASS  ':'  FAIL  ')+n+(extra?'   '+extra:''));ok?pass++:fail++;};
 async function open(){
-  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',
+  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/?numfmt=point',
     beforeParse(w){Object.defineProperty(w,'innerWidth',{configurable:true,value:412});Object.defineProperty(w,'innerHeight',{configurable:true,value:915});
       w.alert=()=>{};w.confirm=()=>true;w.scrollTo=()=>{};
       w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});}});
@@ -36,7 +36,7 @@ w.eval(`Bus.setRifle(DB.rifles.find(r=>/\\.25/.test(r.name)).id);Bus.setProj(DB.
   Bus.setWx('cur',DB.weathers[0].id);Bus.setWx('zero',DB.weathers[0].id);S.mv=255;S.dist_m=100;Bus.notify();`);await wait(30);
 
 // 0. Field is the default; the old Home is "Classic"
-chk('fresh install: Field first and in use, the old Home is "Classic"',J('APP.layouts.map(l=>l.name)').join()==='Field,Classic,Benchrest 50 m,Benchrest 100 m,PRS,Big bore'&&J('activeLayout().name')==='Field'&&w.eval('APP.fieldDefault')===true,J('APP.layouts.map(l=>l.name)').join());
+chk('fresh install: Field layout first as "Default" and in use, the old Home is "Classic"',J('APP.layouts.map(l=>l.name)').join()==='Default,Classic,Benchrest 50 m,Benchrest 100 m,PRS,Big bore'&&J('activeLayout().name')==='Default'&&w.eval('APP.fieldDefault')===true,J('APP.layouts.map(l=>l.name)').join());
 const vis=[...$('page-home').children].filter(e=>e.id&&!e.classList.contains('mod-off')&&!['home-layout-bar','home-setup'].includes(e.id)).map(e=>e.id).join();
 chk('Field shows the device row under Distance',vis==='home-summary,home-answer,home-distance,home-devices,home-dash,home-turret-panel',vis);
 
@@ -49,14 +49,14 @@ w.eval('closeSheet()');
 // 2. Two Calypsos (stand-ins for connected units), readings through calypsoParse
 w.eval(`const mk=(id,name)=>({link:{id,name,connected:()=>true,disconnect(){},dev:{gatt:{connected:true}}},status:'live',spd:0,dir:0,lastWu:0,batt:80,reply:null,rx:'',buf:[],ka:null,fff1:null,locked:false});
   CALS.push(mk('idA','WDOT-AAAA01'),mk('idB','WDOT-BBBB02'));calPrimaryId='idA';calSyncPrimary();
-  calypsoParse(':WU,0,3.0,2.9,90',CALS[0]);calypsoParse(':WU,0,1.0,1.0,270',CALS[1]);`);await wait(20);
+  calypsoParse(':WU,0,3.0,2.9,90,5F',CALS[0]);calypsoParse(':WU,0,1.0,1.0,270,5F',CALS[1]);`);await wait(20);
 chk('Calypsos connected, live wind off → Weather pill dashed "MAN"',pill('wx').cls==='man'&&/^MAN/.test(pill('wx').v),JSON.stringify(pill('wx')));
 await tap($('dev-wx'));
 chk('tap → live wind on: session wind from the session unit, pill live "3.0 m/s · 2/2"',w.eval('homeLive')===true&&J('S.wind.source')==='calypso'&&Math.abs(w.eval('S.wind.speed')-3)<0.11&&pill('wx').cls==='live'&&pill('wx').v==='3.0 m/s · 2/2',JSON.stringify(pill('wx'))+' '+w.eval('S.wind.speed'));
 const spd=w.eval('S.wind.speed');
 await tap($('dev-wx'));
 chk('tap → paused: live wind off, last wind kept as manual, pill MAN',w.eval('homeLive')===false&&J('S.wind.source')==='manual'&&w.eval('S.wind.speed')===spd&&pill('wx').cls==='man');
-w.eval(`calypsoParse(':WU,0,6.0,6.0,90',CALS[0])`);await wait(20);
+w.eval(`calypsoParse(':WU,0,6.0,6.0,90,5F',CALS[0])`);await wait(20);
 chk('…new readings do not move the session wind while paused',w.eval('S.wind.speed')===spd);
 await tap($('dev-wx'));
 chk('tap → resumed: session wind follows the unit again',pill('wx').cls==='live'&&J('S.wind.source')==='calypso'&&w.eval('S.wind.speed')>spd);
@@ -73,7 +73,7 @@ const single=J(`(()=>{const tr=homeTraj(),z=zeroConds(),sc=rifleScope(getRifle()
 w.eval('renderQuick()');
 chk('…one live station left → Home = the single session wind (solveShot)',w.eval('stnField(S.dist_m)')===null&&$('fa-wind').textContent===single,single+' vs '+$('fa-wind').textContent);
 rowBtn('WDOT-AAAA01').click();await wait(20);
-const held=w.eval('S.wind.speed');w.eval(`calypsoParse(':WU,0,9.0,9.0,90',CALS[0])`);await wait(20);
+const held=w.eval('S.wind.speed');w.eval(`calypsoParse(':WU,0,9.0,9.0,90,5F',CALS[0])`);await wait(20);
 chk('pause the session unit: wind held as manual, new readings ignored',J('S.wind.source')==='manual'&&w.eval('S.wind.speed')===held&&pill('wx').cls==='man');
 rowBtn('WDOT-AAAA01').click();await wait(20);
 chk('resume it: wind follows the unit again',J('S.wind.source')==='calypso'&&w.eval('S.wind.speed')>held);

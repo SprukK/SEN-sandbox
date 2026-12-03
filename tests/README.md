@@ -1,10 +1,10 @@
 # SEN regression tests
 
-Run all twenty-nine before every release. All must be fully green.
+Run every suite listed below before every release (one command each in the block at the end). All must be fully green.
 
 | File | What it checks | Expected on V2.8.0 |
 |---|---|---|
-| `runtests.js` (+ `harness.js`) | 135 numeric physics anchors (**V2.8.0:** aerodynamic jump — Litz worked example, ballistics-engine known answer, sign by wind side and twist, Sg < 1 and smooth bore not computed; **V2.6.1:** ball-end cavity and full-depth dish against closed forms, too-deep dish and too-shallow ball end refused; **V2.6.0:** mass from geometry — cylinder, hemisphere, tangent/secant ogive, cone, boat tail, cone cavity = ⅓ cylinder, full shape mass/CG/SD against closed forms and scipy; Pb–Sb density against measured alloys; **V2.5.0:** McGyro against McCoy's original program; **V2.1.0:** wind field with head/tailwind against py-ballisticcalc per-zone winds, one station bit-identical to the single wind, zero pass untouched; **V1.33.0:** BC from impacts recovers py-ballisticcalc's BC from its own dial; **V1.32.0:** cant against py-ballisticcalc; **V1.31.0:** shot angle and head/tailwind against py-ballisticcalc, ISA station pressure): air density, speed of sound, SD, Miller/Berger Sg (V1.30.0: Berger's own Queen 1.18 and King results, C = 30·d², BC penalty vs Berger, L/D and pellet rules), unit conversions, RK4 trajectory, firing solution; **V1.24.2:** standard G1/G7 table values, trajectories reproduced against py-ballisticcalc (G7 and G1) and the owner's Element Ballistics table to 1000 m; **V1.29.0:** crosswind changing along the flight (CORE-17 core) — uniform and five two-station cases (nearest, blend) reproduced against py-ballisticcalc per-zone winds, station mapping, symmetry, near-muzzle weighting, `solveShot` unchanged without stations; **V1.29.1:** time of flight and lag-rule drift against py-ballisticcalc (fail on the old Euler position update) | PASS 135 / FAIL 0 |
+| `runtests.js` (+ `harness.js`) | 174 numeric physics anchors (**V2.18.1:** zero-air drift baked into the zero (P-14), unreachable zero and step cap (P-15), horizontal Coriolis from the zero (P-18) — known answers from the independent `p14ref.py`; review test gaps: two-pass zero and the Everyday Default at station pressure against py-ballisticcalc, Eötvös, `twistForSg`, worst-case Sg, banded self-consistency); earlier: (**V2.8.0:** aerodynamic jump — Litz worked example, ballistics-engine known answer, sign by wind side and twist, Sg < 1 and smooth bore not computed; **V2.6.1:** ball-end cavity and full-depth dish against closed forms, too-deep dish and too-shallow ball end refused; **V2.6.0:** mass from geometry — cylinder, hemisphere, tangent/secant ogive, cone, boat tail, cone cavity = ⅓ cylinder, full shape mass/CG/SD against closed forms and scipy; Pb–Sb density against measured alloys; **V2.5.0:** McGyro against McCoy's original program; **V2.1.0:** wind field with head/tailwind against py-ballisticcalc per-zone winds, one station bit-identical to the single wind, zero pass untouched; **V1.33.0:** BC from impacts recovers py-ballisticcalc's BC from its own dial; **V1.32.0:** cant against py-ballisticcalc; **V1.31.0:** shot angle and head/tailwind against py-ballisticcalc, ISA station pressure): air density, speed of sound, SD, Miller/Berger Sg (V1.30.0: Berger's own Queen 1.18 and King results, C = 30·d², BC penalty vs Berger, L/D and pellet rules), unit conversions, RK4 trajectory, firing solution; **V1.24.2:** standard G1/G7 table values, trajectories reproduced against py-ballisticcalc (G7 and G1) and the owner's Element Ballistics table to 1000 m; **V1.29.0:** crosswind changing along the flight (CORE-17 core) — uniform and five two-station cases (nearest, blend) reproduced against py-ballisticcalc per-zone winds, station mapping, symmetry, near-muzzle weighting, `solveShot` unchanged without stations; **V1.29.1:** time of flight and lag-rule drift against py-ballisticcalc (fail on the old Euler position update) | PASS 135 / FAIL 0 |
 | `domtest.js` | Real-DOM (jsdom) click test: bottom nav, More sheet (9 pages from V2.6.0), act-bar pickers, Home disclosures, zero uncaught errors | PASS 14 / FAIL 0 |
 | `storagetest.js` | IndexedDB storage (V1.18.0): migration of real previous-release data from localStorage, rollback safety, reload, fallback, schema guard, save-failure warning, factory reset, iOS install hint | PASS 22 / FAIL 0 |
 | `importtest.js` | Import (V1.19.0): own export round-trip, same content under other ids, field whitelist, rejects, review sheet with Overwrite / Save as copy / Skip / apply-to-all / Cancel, reference remap, preferences row, schema guard, single dope card, escaping | PASS 28 / FAIL 0 |
@@ -35,6 +35,14 @@ Run all twenty-nine before every release. All must be fully green.
 | `rangefindertest.js` | Rangefinder auto-fill (V2.9.0, CALC-09; Element driver graduated from Lab V1.7.0): simulated Titan 3K / Helix 1.5K on SenBle with real-Chrome GATT rules (overlapping operations rejected), replaying the owner's confirmed rangings — chooser filters (names + Nordic UART), each ranging fills the session distance (Home, Trajectory, Solver, act bar) and both angle inputs at 0.1 m, the Solver re-solves, source line "from Titan 3K (LOS)" → "typed" on override → back on the next ranging, switch Off keeps the session (survives a restart), imperial display, junk / zero / short frames ignored, Titan + Helix together (battery / no battery service), disconnect + reconnect without reload, chooser cancelled, ZERO writes to a rangefinder, no HTML sinks | PASS 26 / FAIL 0 |
 | `chronotest.js` | Chrono session analysis (V2.10.0, CALC-07; built as V2.6.0 on a parked branch, carried over unchanged): shot string typed / pasted / Garmin Xero CSV (delimiters, quoted fields, decimal commas, units, refusals), statistics against Python `statistics`, Xero summary cross-check, tap to exclude, use mean → session MV, vertical spread from MV by fixed-angle solver re-run against py-ballisticcalc, text only | PASS 45 / FAIL 0 |
 | `labradartest.js` | LabRadar LX live (V2.10.0; driver graduated from Lab V1.7.0): simulated unit checks the CRC of every frame Main writes (independent CRC), ignores commands before the enable byte, rejects overlapping GATT operations, accepts only the real key; start sequence order, key accepted / refused, status poll every 10 s (battery, armed), unit-button arm / stop events, the owner's real shot frames (30 + 31 Oct) → V0 appended live to the shot string (typed string replaced, LabRadar string continued after reconnect, no duplicate from the old listener), only V0 stored (no mass / PF / V@d), bad CRC dropped, silent link flagged, only commands 06 / 1A / 01, no HTML sinks | PASS 23 / FAIL 0 |
+| `injectiontest.js` | Injection (V2.16.3, review release R2): the review's three payloads (HTML `x"'><i data-xss>`, attribute `x" data-xss`, handler `x',window.__p(),'`) in every id, link and text field of every record type → every stored id follows the id rule, links between the file's records kept, and on Home, the session sheets, Trajectory, Profiles, every form, the share dialogs, Dope cards, Truing, Stability, Solver, Wind, Holds (incl. BC pending), Bench and Sensors no live markup and no inline handler runs payload code (D-02, D-03); typed `<b>` saved as text; own export → import keeps ids and links (incl. `@zero`); duplicate ids and `__proto__` links (D-14, D-15); link / pasted code with only new items opens the review, Import adds, Cancel adds nothing, file import unchanged (D-04); 50 MB bomb refused in < 1 s, code > 64 kB and file > 10 MB refused, reticle > 64 hashes refused (D-16); a store holding bad ids repaired at start with links (D-02); scope file sanitised, preview in MOA, magnification imported (W-09); **V2.16.4:** a payload in a choice field refuses the record (D-06) | PASS 31 / FAIL 0 |
+| `truedstatetest.js` | Trued state (V2.16.4, review release R3): known answers — Queen trued G7 0.119, 255 m/s, Everyday Default, 50 m zero → 11.97 mrad at 200 m (12.09 as a maker BC with the Sg penalty); trued, banded and malformed-band projectiles through export → import → restart (P-02); V1.24.1 export trued 0.163 → 0.128 once, G1 → pending, V2.16.3 export unchanged (D-07); Velocity truing re-pulls the session BC (P-01); editing the active projectile / rifle / weather reaches the session, a typed BC stays (W-01); a typed BC ends the trued state, a name edit keeps it (P-05); manual BC 0.200 on a banded profile → −1874.69 mm at 200 m, bands decide for the profile BC whatever the fallback (−1966.64 mm), drop truing on a banded projectile returns 0.115 (P-07); chrono MV and typed BC kept across a restart with the note, profile fields re-read, damaged sources fall back (W-04); 15 out-of-range / unknown-choice records refused with the reason, the owner's own edge values (T-1) all import (D-06) | PASS 26 / FAIL 0 |
+| `readtest.js` | What the shooter reads (V2.16.5, review release R4): stale / lost Calypso wind marked old, manual after 30 s or on disconnect (B-01); strict `:WU` parsing (B-07); one handler per unit after reconnects (B-08); DataView offset (B-14); truing air from the session, blank refused (P-03); velocity exactly at d — known answers from the independent reference `p06ref.py` (P-06); rising velocities refused (P-13); station / sea-level pressure (P-12); Holds marks and estimated reticles (P-04, W-05); no silent Mil-Grid, new reticles estimated, one-time migration (W-03, W-10); no Infinity / NaN in dope (P-10); decimal commas in shot strings (B-03). `p06ref.py` is run by hand (`python3 tests/p06ref.py`) to regenerate the reference velocities. |
+| `robusttest.js` | Robustness (V2.16.6, review release R5), restarts on a shared fake IndexedDB: stale localStorage fallback marked old and never saved (D-08, incl. the one-retry open and the migration marker), unreadable snapshot kept as `db-unreadable-<time>` with a warning that seeding can't clear (D-10), deleted catalog items stay deleted (D-17), legacy zero pressure keeps its kind (D-18), no idle observer loop (U-03), delete lists the dope cards + Trajectory needs a rifle (W-07), stage timer resumes (W-11), duplicate names refused + projectile / rifle form notes (W-12), printed card says station + date (W-13), empty card MV marked required (W-14). U-02 is in `domtest.js`, B-05 / B-09 / B-11 / B-13 in `labradartest.js`, D-11 – D-13 in `swtest.js`. |
+| `warntest.js` | Warnings, truing sensitivity, two windows, course summary (V2.17.0, review release R6): Sg < 1.0 warned on Home / Trajectory / Solver / Holds / dope card / print with the dope kept and no penalty on a trued BC — known answer King 1:20″, −5 °C, 1013 hPa, 229 m/s → Sg 0.938 (P-08); diabolo and transonic warnings by projectile type, the setting hides only the slug one — pellet 290 m/s, Queen 300 / 420 / 255 m/s (P-09); velocity-truing sensitivity per 1 m/s against the independent reference `p11ref.py` (P-11); two windows on one store — the older writer refused with a reload banner, BroadcastChannel notice (D-09); course summary with hits, stage times and go-back (CALC-27). `p11ref.py` is run by hand (`python3 tests/p11ref.py`, ~15 s). |
+| `numfmttest.js` | Number format and import part picker (V2.18.0, review release R6 part 2), **in the default EU format**: shown and printed values with a decimal comma, number fields as text + decimal keypad accepting comma or point with the canonical value unchanged, the ± key on fields that can be negative (also on fields built in code), the field being typed in never rewritten, static reference text restored exactly when switching back, versions untouched, snapshot and CSV keep the point, `?numfmt=` override (CORE-27); preferences offered per group, unticked by default, only ticked groups applied, Drive state and install flags never imported (CORE-28). **Every other suite runs with `?numfmt=point`** in its page URL, because their expected texts are dot-decimal. |
+| `lowtest.js` | Low-impact fixes (V2.18.1, review release R7) that need a page: a pellet gets no Sg with a typed C, a dope card whose rifle is gone uses the fallback zero air (P-16); a newer-schema snapshot is read-only and never saved over (D-19); a stuck GATT operation is cut off at 10 s and the queue moves on (B-10); on iPhone the Connect buttons become a note (B-17). D-20 (Drive duplicates, folder checks) is in `drivetest.js`. `p14ref.py` (`python3 tests/p14ref.py`, < 1 s) regenerates the P-14 / P-18 / two-pass references. |
+| `recoverytest.js` | Start-up recovery (V2.16.1, review release R1), every case restarted on the same IndexedDB: a `null` Home layout removed and the good ones kept; a layout whose module list is not a list reset from its own template (same id and name); only junk left → the fresh-install set with Field as Default; a one-line note once; a course card with no stages shows a message and survives restarts; Hit/Miss on a stage with no targets do nothing; `{units:{range:'parsec'}}` and bad secondary units / app settings through "Take theirs" → no exception, nothing applied, next start boots; a store already holding them boots with the defaults; the app's own settings survive; every APP key has a type; drops-, single- and banded-trued BCs unchanged after two restarts (`bcConv` native); **V2.16.2 TR-01:** Velocity truing picker on top, session projectile first and marked, Apply names and writes only the solved projectile (picker changed → result cleared; session projectile byte-identical through a restart) | PASS 44 / FAIL 0 |
 | `swtest.js` | Service worker (V1.25.1, CORE-09): runs the real `sw.js` against a simulated CacheStorage — activating a release deletes only Main's old caches (`sen-ballistics-*`, legacy `sen-calc-*`) and never the Lab probe's (`sen-ble-probe-*`, `sen-lab-*`) or anyone else's | PASS 6 / FAIL 0 |
 
 `domtest.js`, `layouttest.js` and `rendertest.js` are mandatory (from V2.7.0: jsdom's default 1024 × 768 window is a two-pane wide screen — suites that test logic on the phone layout pin a 412 × 915 window, as `courserunnertest.js` and `benchtest.js` do) for any change to navigation, sheets, event wiring, page layout or page-wide CSS (V7 §21.4). `windtest.js`, `calypsotest.js`, `windavgtest.js`, `multicaltest.js`, `stationtest.js`, `windmodtest.js` and `stationusetest.js` are mandatory for any change to wind, bearings or the Calypso path; `stabtest.js` and `mcgyrotest.js` for any change to stability or Sg; `flighttest.js` for any change to the trajectory inputs (angle, wind, pressure). `unittest.js` is mandatory for any change that adds or edits a number field or prints a value with a unit. `storagetest.js`, `importtest.js`, `sharetest.js`, `coursetest.js` and `bcmigtest.js` are mandatory for any change to loading, saving, import/export or the data schema. Any change to the drag engine, tables or truing needs `runtests.js` anchors reproduced against an independent solver (§20A). Any change to `sw.js` runs `swtest.js`; any change to the storage names or snapshot shape also breaks the Lab app's reader (storage contract next to `IDB_NAME` in `index.html`). Any new or changed formula also gets an entry with anchors in the app's `FORMULAS` registry, and `formulatest.js` must stay green. `runtests.js` alone cannot see click handlers — that gap let the V1.17.0 More-button bug ship.
@@ -54,7 +62,7 @@ npm install jsdom fake-indexeddb --prefix /tmp/jsdom
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node domtest.js ../index.html)
 
 # 3. storage test: new build vs the previous release (its real localStorage data is migrated)
-(cd tests && NODE_PATH=/tmp/jsdom/node_modules node storagetest.js ../index.html ../RTI-SEN-Ballistic-Calculator-V1.17.2.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node storagetest.js ../index.html ../archive/RTI-SEN-Ballistic-Calculator-V1.17.2.html)
 
 # 4. import test
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node importtest.js ../index.html)
@@ -69,7 +77,7 @@ npm install jsdom fake-indexeddb --prefix /tmp/jsdom
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node unittest.js ../index.html)
 
 # 8. course test: new build vs the previous release (its real dope cards are upgraded)
-(cd tests && NODE_PATH=/tmp/jsdom/node_modules node coursetest.js ../index.html ../RTI-SEN-Ballistic-Calculator-V1.22.0.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node coursetest.js ../index.html ../archive/RTI-SEN-Ballistic-Calculator-V1.22.0.html)
 
 # 9. layout test
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node layouttest.js ../index.html)
@@ -79,7 +87,7 @@ npm install jsdom fake-indexeddb --prefix /tmp/jsdom
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules:/opt/npm-tools/node_modules node rendertest.js ../index.html)
 
 # 11. trued-BC migration test: new build vs the release before the V1.24.2 drag fix
-(cd tests && NODE_PATH=/tmp/jsdom/node_modules node bcmigtest.js ../index.html ../RTI-SEN-Ballistic-Calculator-V1.24.1.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node bcmigtest.js ../index.html ../archive/RTI-SEN-Ballistic-Calculator-V1.24.1.html)
 
 # 12. formula panel test
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node formulatest.js ../index.html)
@@ -88,7 +96,7 @@ npm install jsdom fake-indexeddb --prefix /tmp/jsdom
 (cd tests && node swtest.js ../sw.js)
 
 # 14. home layouts test: new build vs the previous release (its Home order must be reproduced by "Default")
-(cd tests && NODE_PATH=/tmp/jsdom/node_modules node homelayouttest.js ../index.html ../RTI-SEN-Ballistic-Calculator-V1.25.1.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node homelayouttest.js ../index.html ../archive/RTI-SEN-Ballistic-Calculator-V1.25.1.html)
 
 # 15. course runner test
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node courserunnertest.js ../index.html)
@@ -100,13 +108,13 @@ npm install jsdom fake-indexeddb --prefix /tmp/jsdom
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node windavgtest.js ../index.html)
 
 # 18. stability test: new build vs the previous release (its seeded C values are migrated)
-(cd tests && NODE_PATH=/tmp/jsdom/node_modules node stabtest.js ../index.html ../RTI-SEN-Ballistic-Calculator-V1.29.1.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node stabtest.js ../index.html ../archive/RTI-SEN-Ballistic-Calculator-V1.29.1.html)
 
 # 19. flight test (shot angle, head/tailwind, QNH)
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node flighttest.js ../index.html)
 
 # 20. pressure-type test: new build vs the previous release (its profiles are migrated)
-(cd tests && NODE_PATH=/tmp/jsdom/node_modules node pressuretest.js ../index.html ../RTI-SEN-Ballistic-Calculator-V1.31.0.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node pressuretest.js ../index.html ../archive/RTI-SEN-Ballistic-Calculator-V1.31.0.html)
 
 # 21. drop-truing test
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node truedroptest.js ../index.html)
@@ -138,29 +146,55 @@ npm install jsdom fake-indexeddb --prefix /tmp/jsdom
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node chronotest.js ../index.html)
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node labradartest.js ../index.html)
 
-# SEN-sandbox r1: Field screen (summary, answer, distance gestures)
+# V2.11.0 r1: Field screen (summary, answer, distance gestures)
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node fieldtest.js ../index.html)
 
-# SEN-sandbox r2: device row (Weather · Range · Chrono), Field as default, Android back button
+# V2.11.0 r2: device row (Weather · Range · Chrono), Field as default, Android back button
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node devicetest.js ../index.html)
 
-# SEN-sandbox r4: type scale + tap sizes on every page, real Chromium (Playwright, as rendertest.js)
+# V2.11.0 r4: type scale + tap sizes on every page, real Chromium (Playwright, as rendertest.js)
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules:/opt/npm-tools/node_modules node typetest.js ../index.html)
 
-# SEN-sandbox r5: help text behind ⓘ, unit presets
+# V2.11.0 r5: help text behind ⓘ, unit presets
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node helptest.js ../index.html)
 
-# SEN-sandbox r7: shot strip on Advanced / Wind, live Holds, session bar, rounded pressure
+# V2.11.0 r7: shot strip on Advanced / Wind, live Holds, session bar, rounded pressure
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node striptest.js ../index.html)
 
-# SEN-sandbox r8: choosable bottom bar, drag to reorder Home modules, inner-screen module order
+# V2.11.0 r8: choosable bottom bar, drag to reorder Home modules, inner-screen module order
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node customtest.js ../index.html)
 
-# SEN-sandbox r10: Truing sub-tabs, empty-pane hint, wide-table hint, profile ⋯ menu, flatter panels
+# V2.11.0 r10: Truing sub-tabs, empty-pane hint, wide-table hint, profile ⋯ menu, flatter panels
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node polishtest.js ../index.html)
 
-# SEN-sandbox r11: colours (eight user colours, derived tokens, checks, themed reticle and chart)
+# V2.11.0 r11: colours (eight user colours, derived tokens, checks, themed reticle and chart)
 (cd tests && NODE_PATH=/tmp/jsdom/node_modules node themetest.js ../index.html)
+
+# V2.12.0 CALC-22: dope card filled from the rangefinder (simulated Titan; ranged stage, spin-drift windage)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node rfdopetest.js ../index.html)
+
+# V2.13.0 CORE-26: Google Drive connector (simulated Google sign-in + Drive v3; needs fake-indexeddb)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node drivetest.js ../index.html)
+
+# V2.15.0: inner screen — left / right side of Home per layout
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node splittest.js ../index.html)
+
+# V2.16.0: Chrono Advanced + Chrono Graph Home modules, shot-string notes
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node chadvtest.js ../index.html)
+
+# V2.16.1: start-up recovery — damaged layouts, empty course card / stage, bad units and settings on import and at load, trued BC across restarts (needs fake-indexeddb)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node recoverytest.js ../index.html)   # V2.16.2: + TR-01 Velocity truing target
+
+# V2.16.3: injection — id rule, escaping, share review, size limits, scope file (needs fake-indexeddb)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node injectiontest.js ../index.html)
+
+# V2.16.4: trued BCs and profile values reach the dope; import ranges (needs fake-indexeddb)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node truedstatetest.js ../index.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node readtest.js ../index.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node robusttest.js ../index.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node warntest.js ../index.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node numfmttest.js ../index.html)
+(cd tests && NODE_PATH=/tmp/jsdom/node_modules node lowtest.js ../index.html)
 ```
 
 ## Provenance
@@ -169,7 +203,7 @@ Recovered on 2026-10-22 verbatim from the chat sessions that built them (16 Oct 
 
 Notes:
 - The V1.24.2 drag anchors were reproduced with py-ballisticcalc 3.1.1 (`pip install py-ballisticcalc`; its drag constant 2.08551e-4 = (π/8)·ρ₀/144 carries the π/4 the old engine lacked). Re-run it for any new trajectory anchor.
-- The Sg Queen/King anchors use the corrected Berger convention (853 fps / 10 °C / **986 hPa**), not 1013 hPa.
+- The Sg Queen/King anchors use the Berger convention (853 fps / 10 °C / **980 hPa** ≈ Berger's 978 ft), not 1013 hPa.
 - The "V1.16.0 NEW BEHAVIOUR" block only asserts that functions exist; extend it when that code changes.
 - When a change alters what a test asserts (new nav page, new chip), update the test in the same commit and say so in the patch log.
 - `sharetest.js` cannot drive a real camera: in-app QR scanning (BarcodeDetector on Android, jsQR on iOS) must be checked on a phone after release.

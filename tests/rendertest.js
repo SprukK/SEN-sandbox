@@ -5,7 +5,7 @@
 // is on screen, high-contrast lifts main text to white, the Settings screen line follows a fold.
 // Usage: node rendertest.js <app.html>   (needs playwright + Chromium; see README.md)
 const {chromium}=require('playwright'),path=require('path');
-const FILE='file://'+path.resolve(process.argv[2]);
+const FILE='file://'+path.resolve(process.argv[2])+'?numfmt=point';   // V2.18.0: suite text is dot-decimal (EU format: numfmttest.js)
 let pass=0,fail=0;
 const chk=(n,ok,extra)=>{console.log((ok?'  PASS  ':'  FAIL  ')+n+(extra?'   '+extra:''));ok?pass++:fail++;};
 const OUTER={width:415,height:843},INNER={width:840,height:910};
@@ -18,7 +18,7 @@ const open=async vp=>{
   const ctx=await b.newContext({viewport:vp,hasTouch:true,isMobile:true,deviceScaleFactor:2.6});
   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.goto(FILE);await p.waitForTimeout(1000);
-  // SEN-sandbox r2: Field is the default layout; this suite measures the pre-r1 Home ("Classic"), whose rail is long enough to scroll
+  // V2.11.0 r2: Field is the default layout; this suite measures the pre-r1 Home ("Classic"), whose rail is long enough to scroll
   await p.evaluate(()=>{if(typeof APP==='object'&&APP.fieldDefault)useLayout(APP.layouts.find(l=>l.tpl==='default').id);});await p.waitForTimeout(100);
   return p;
 };

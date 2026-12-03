@@ -9,7 +9,7 @@ let pass=0,fail=0;
 const chk=(n,ok,extra)=>{console.log((ok?'  PASS  ':'  FAIL  ')+n+(extra?'   '+extra:''));ok?pass++:fail++;};
 
 async function fresh(){
-  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',
+  const dom=new JSDOM(fs.readFileSync(FILE,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/?numfmt=point',
     beforeParse(w){
       w.alerts=[];w.alert=m=>w.alerts.push(String(m));
       w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{}});
@@ -96,9 +96,9 @@ chk('take theirs applies their units',J(w,'UNITS.vel')==='fps');
 
 // 9. Cancel changes nothing.
 const n9=J(w,'DB.rifles.length');
-run(w,{rifles:[{...J(w,'DB.rifles[0]'),mv:999},{...base,id:'nr-9',name:'RIFLE NINE'}]});
+run(w,{rifles:[{...J(w,'DB.rifles[0]'),mv:299},{...base,id:'nr-9',name:'RIFLE NINE'}]});   // V2.16.4: a valid MV (999 is now refused by D-06)
 clickText(w,'Cancel');
-chk('cancel imports nothing',J(w,'DB.rifles.length')===n9&&J(w,'DB.rifles[0].mv')!==999);
+chk('cancel imports nothing',J(w,'DB.rifles.length')===n9&&J(w,'DB.rifles[0].mv')!==299);
 
 // 10. Newer schema refused; single dope-card shape accepted.
 const n10=J(w,'DB.rifles.length');
