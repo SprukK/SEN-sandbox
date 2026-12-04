@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#121417">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>SEN Sandbox V2.18.1-r2-redesign</title>
+<title>SEN Sandbox V2.18.1-r3-redesign</title>
 <style>
 /* ═══════════ SEN PLATFORM V1.24.0 — fold-aware layout: two panes + live solution rail on the inner screen (no physics change) ═══════════ */
 :root{
@@ -550,6 +550,26 @@ html.pane-none .page.active{padding-bottom:84px}
 html.u-chips-on #actbar,html.u-chips-on #sesbar{display:none!important}   /* r2: on Shoot the three chips replace the long session bar */
 html.u-basic #home-layout-bar{display:none}   /* r2: layouts are an Advanced-mode thing */   /* r2: the floating pane button never covers the last row */
 .apphdr .brand svg.u-logo-s{width:24px;height:24px}
+.u-sunbtn{margin-left:auto;margin-right:10px;min-width:48px;min-height:48px;border-radius:24px;border:1px solid var(--border2);background:var(--bg2);color:var(--accent);font-size:20px;cursor:pointer}
+.u-sunbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+html:root.sun{--bg:#f4f1ea;--bg2:#ffffff;--bg3:#e6e1d6;--bg4:#d3cdbf;--panel:#ffffff;--text:#0d0d0d;--text2:#262521;--text3:#48453e;--accent:#a65300;--gold:#005a94;--blue:#005a94;
+  --warn:#a83a00;--red:#a8231c;--green:#17653a;--border:rgba(0,0,0,.16);--border2:rgba(0,0,0,.32);--on-accent:#ffffff;--src-auto:rgba(166,83,0,.12);--src-man:rgba(0,90,148,.12);--tick:rgba(166,83,0,.5);--glow:rgba(166,83,0,.2)}
+html.sun body{background:var(--bg);color:var(--text)}
+html.sun .u-hero .u-big{text-shadow:none}
+.u-plan-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.u-plan-ctl .u-seg{flex:1;min-width:220px;margin:0}
+.u-plan{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
+.u-pr{display:grid;grid-template-columns:1fr 1.5fr .9fr 1.3fr 1fr;align-items:center;gap:6px;min-height:56px;padding:4px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);color:var(--text);text-align:right;font:inherit;cursor:pointer}
+.u-pr>span:first-child{text-align:left}
+.u-ph{min-height:32px;background:transparent;border:0;cursor:default;font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.u-pd{font-family:var(--mono);font-size:16px;font-weight:600}
+.u-pe{font-family:var(--disp);font-weight:900;font-stretch:70%;font-size:32px;line-height:1;color:var(--accent)}
+.u-pc{font-family:var(--mono);font-size:14px;color:var(--text2)}
+.u-pw{font-family:var(--disp);font-weight:800;font-stretch:75%;font-size:24px;line-height:1;color:var(--gold)}
+.u-pv{font-family:var(--mono);font-size:13px;color:var(--text3)}
+.u-pr.cur{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg2))}
+.u-pr.zero .u-pd::after{content:' z';font-size:12px;color:var(--text3)}
+#plan-quick{margin-bottom:6px}
 html{background-image:none}
 body{-webkit-tap-highlight-color:transparent}
 .apphdr{background-image:none;border-bottom:1px solid var(--bg3);align-items:center}
@@ -730,6 +750,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 
 <div class="apphdr">
   <div class="brand"><svg class="u-logo-s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 52Q20 6 46 30" fill="none" stroke="#FFB21A" stroke-width="7" stroke-linecap="round"/><circle cx="46" cy="30" r="7" fill="#FFB21A"/><path d="M8 62h16" stroke="#5CC8FF" stroke-width="5" stroke-linecap="round"/></svg>SEN<span class="brand-tag">sandbox</span></div>
+  <button type="button" class="u-sunbtn" id="u-sun" onclick="uSunToggle()" aria-pressed="false" aria-label="Sun mode (light look for bright sun)">☀</button>
   <div class="hpage" id="hdr-page">Home</div>
 </div>
 
@@ -1239,6 +1260,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 
 <!-- ═══════════ DOPE CARDS (B1) ═══════════ -->
 <div class="page" id="page-dope">
+  <div id="plan-quick"></div>   <!-- r3: the dope at a glance -->
   <div class="panel">
     <h2>Card</h2>
     <div class="fgrid"><div class="fld"><label>Select card</label><select id="dc-sel" onchange="loadDope()"></select></div>
@@ -1425,7 +1447,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 <div class="page" id="page-settings">
   <div id="settings-body"></div>
   <div class="btnrow"><button class="btn" id="reload-btn" onclick="reloadApp()">Reload app</button></div>
-  <div class="note">SEN Sandbox V2.18.1-r2-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
+  <div class="note">SEN Sandbox V2.18.1-r3-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
 </div>
 
 <!-- V2.18.1-r1 Skin 10 pages -->
@@ -2155,7 +2177,8 @@ let APP={bright:1.0,dual:true,precision:'normal',transonicWarn:true,defaultDrag:
    arrays only where their reader cleans or checks them. Anything else is dropped, so the default stays. */
 const hasKey=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const APP_DEF={...APP};
-const APP_LATER={ultDefault:'boolean',ultR2:'boolean',advMode:'boolean',setTab:'string',retMode:'string',uRecent:'array',wizDone:'boolean',   // V2.18.1-r1 Skin 10
+const APP_LATER={sun:'boolean',planStep:'number',planTo:'number',   // r3
+  ultDefault:'boolean',ultR2:'boolean',advMode:'boolean',setTab:'string',retMode:'string',uRecent:'array',wizDone:'boolean',   // V2.18.1-r1 Skin 10
   advLast:'string',calMount:'number',calMountSrc:'string',chNotes:'string',chrono:'object',chronoStr:'object',drive:'object',fdTipSeen:'boolean',retMig1:'boolean',seeded:'object',fieldDefault:'boolean',help:'object',helpAll:'boolean',hmTgtBrg:'number',hmWindBrg:'number',iosHintOff:'boolean',layoutId:'string',layouts:'array',navTabs:'array',panes:'object',railW:'number',retMag:'number',run:'object',tgtBrgSrc:'string',theme:'object',truTab:'string'};
 const appType=k=>hasKey(APP_DEF,k)?(APP_DEF[k]===null?'string':typeof APP_DEF[k]):hasKey(APP_LATER,k)?APP_LATER[k]:null;
 const nullOk=k=>!hasKey(APP_DEF,k)||APP_DEF[k]===null;
@@ -2177,6 +2200,7 @@ function applyDisplayPrefs(){
   h.classList.remove('fs-l','fs-xl');
   if(APP.fontScale==='l')h.classList.add('fs-l');
   if(APP.fontScale==='xl')h.classList.add('fs-xl');
+  uSunApply();   // r3: sun mode (light look)
 }
 /* FIX-14a — Wake Lock: keep the screen on during live wind / dope use. Re-acquired on
    return-to-foreground (the OS releases it when the page hides). Fails soft where
@@ -3621,7 +3645,7 @@ function gotoPage(p){
   if(p==='truing'){setTruTab(APP.truTab,true);tuInit();if(getProj())bcFromProj();else calcBC();mvtRender();}
   if(p==='holds')renderHolds();
   if(p==='formulas')renderFormulas();
-  if(p==='gear')uGear();if(p==='reticle')uRet();if(p==='skins')uSkins();   // V2.18.1-r1
+  if(p==='gear')uGear();if(p==='reticle')uRet();if(p==='skins')uSkins();if(p==='dope')uPlan();   // V2.18.1-r1 · r3 Plan
   if(p==='layouts')renderLayouts();
 }
 // V1.17.1: only wire buttons that actually name a page. #nav-more has no data-page and keeps
@@ -4295,7 +4319,7 @@ function dopeRfRender(){
 }
 function exportDope(){
   const c=getCard();if(!c)return;
-  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r2-redesign'},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r3-redesign'},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(c.name||'dope')+'.json';a.click();
 }
 function deleteDope(){
@@ -4956,7 +4980,7 @@ function saveWx(id){
   saveDB();closeModal();renderProfiles();refreshSelects();Bus.notify();
 }
 function exportAll(){
-  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r2-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
+  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r3-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sen-ballistics-export.json';a.click();
 }
 function importAll(input){
@@ -5175,7 +5199,7 @@ function impPref(g,on){IMP.prefs.take[g]=!!on;renderImportReview();}
    bar, other settings. Only the groups that differ from this phone are listed. Drive state and install flags (catalog
    seeding, one-time migrations) belong to the phone and are never imported. */
 const PREF_GROUPS=[['units','Units'],['display','Display — number format, dual units, text size, contrast, help'],['colours','Colours'],['layouts','Home layouts and pane widths'],['nav','Bottom bar'],['other','Other settings — wind average, solver options, latitude, stations …']];
-const PREF_KEYS={display:['dual','precision','contrast','fontScale','bright','numFmt','help','helpAll','transonicWarn','wakeLock','retMag','iosHintOff'],colours:['theme'],layouts:['layouts','layoutId','panes','railW','fieldDefault','ultDefault','ultR2'],nav:['navTabs']};
+const PREF_KEYS={display:['sun','dual','precision','contrast','fontScale','bright','numFmt','help','helpAll','transonicWarn','wakeLock','retMag','iosHintOff'],colours:['theme'],layouts:['layouts','layoutId','panes','railW','fieldDefault','ultDefault','ultR2'],nav:['navTabs']};
 const PREF_NEVER=['drive','seeded','retMig1'];
 function prefGroupOf(k){for(const g in PREF_KEYS)if(PREF_KEYS[g].includes(k))return g;return 'other';}
 function prefGroupsDiffering(inc){
@@ -7765,10 +7789,11 @@ function uLane(D,winds,corr){
       g.appendChild(l);}
   }
   svg.appendChild(g);
-  const side=Math.abs(corr)<0.02?0:Math.sign(corr),bulge=side*Math.min(W*0.34,10+Math.abs(corr)*7);
+  const side=Math.abs(corr)<0.02?0:Math.sign(corr),bulge=side*(W*0.12+Math.min(W*0.2,Math.abs(corr)*12));   // r3: bend exaggerated on purpose (labelled)
   svg.appendChild(uSvg('line',{x1:cx,y1:B,x2:cx,y2:T,stroke:'var(--text3)','stroke-dasharray':'4 5'}));
   if(side){svg.appendChild(uSvg('line',{x1:cx,y1:B,x2:cx+bulge*0.76,y2:T,stroke:'var(--accent)','stroke-dasharray':'3 5',opacity:.55}));}
   svg.appendChild(uSvg('path',{d:`M${cx} ${B} Q ${cx+bulge} ${T+(B-T)*0.38} ${cx} ${T}`,fill:'none',stroke:'var(--accent)','stroke-width':2.5}));
+  if(side){const nt=uSvg('text',{x:W-10,y:H-6,'text-anchor':'end',fill:'var(--text3)','font-size':10,'font-family':'Inter, sans-serif'});nt.textContent='bend not to scale';svg.appendChild(nt);}
   svg.appendChild(uSvg('circle',{cx,cy:T,r:8,fill:'none',stroke:'var(--accent)','stroke-width':2.5}));
   svg.appendChild(uSvg('circle',{cx,cy:T,r:2.5,fill:'var(--accent)'}));
   svg.appendChild(uSvg('path',{d:`M${cx-7} ${B+12} L${cx} ${B} L${cx+7} ${B+12} Z`,fill:'var(--text)'}));
@@ -8294,13 +8319,70 @@ function uChips(){
     chip('Air',S.curWxId?(air.temp!=null?ut('temp',air.temp):'—'):null,S.curWxId&&air.pres!=null?ut('pres',air.pres)+' · '+fx(air.rh??0,0)+' %':null,()=>pickSheet('wx')));
 }
 
+/* ── r3: Plan — the dope you read at a glance (the session's rifle · ammo · air · wind · angle) ──
+   Every row is the same solveShot call Shoot makes, at that distance; the multi-stage cards stay below. */
+function uPlanRange(){
+  const to0=Math.max(150,Math.ceil(S.dist_m*1.5/50)*50),to=APP.planTo>0?APP.planTo:to0;
+  const step=APP.planStep>0?APP.planStep:to<=200?10:to<=600?25:to<=1500?50:100;
+  return{to:Math.min(FD_MAX_M,to),step};
+}
+function uPlan(){
+  const box=uById('plan-quick');if(!box)return;box.replaceChildren();
+  const r=getRifle(),p=getProj(),scope=rifleScope(r),au=scope?.adjUnit||'mil',aLbl=angLabel(au),click=scope?.clickStepMrad||0.1;
+  const head=uEl('div','u-row');head.append(uEl('div','u-ptitle','Plan'),uEl('span','u-note',aLbl+' · tap a row to shoot it'));box.appendChild(head);
+  const ang=uById('home-angle'),angle=ang?+ang.value||0:0,cnt=uById('home-cant'),cant=cnt?+cnt.value||0:0;
+  box.appendChild(uEl('div','u-note',[r&&r.name,p&&p.name,'wind '+ut('wind',S.wind.speed)+' from '+uClock(S.wind.dir),angle?'angle '+angle+'°':null].filter(Boolean).join(' · ')));
+  const {to,step}=uPlanRange();
+  const ctl=uEl('div','u-plan-ctl'),seg=uEl('div','u-seg');
+  [5,10,25,50,100].forEach(k=>seg.appendChild(uBtn(k===step?'on':'',String(k),()=>{APP.planStep=k;saveDBSoon();uPlan();})));
+  const toB=uBtn('u-chip','to '+ut('range',to)+' ›',()=>{const v=prompt('Plan up to ('+lab('range',fdUnit())+'):',String(Math.round(fdToDisp(to))));if(v==null)return;const d=uNum(v);if(d>0){APP.planTo=Math.min(FD_MAX_M,fdToM(d));saveDBSoon();uPlan();}});
+  ctl.append(uEl('span','u-lbl','Step'),seg,toB);box.appendChild(ctl);
+  const tr=r&&p?homeTraj(to+25):null;
+  if(!tr||tr.bcPending){
+    const e=uEl('div','u-card');e.appendChild(uEl('div','u-empty',!r?'Choose a rifle first.':!p?'Choose the ammo.':tr&&tr.bcPending?'No BC — add it to get dope.':'Choose the air (weather) on Shoot.'));
+    e.appendChild(uBtn('u-cta',!r||!p?'Set up on Gear':tr&&tr.bcPending?'Add the BC':'Choose air',()=>!r||!p?gotoPage('gear'):pickSheet(tr&&tr.bcPending?'proj':'wx')));box.appendChild(e);return;
+  }
+  const z=zeroConds(),tbl=uEl('div','u-plan'),hdr=uEl('div','u-pr u-ph');
+  hdr.append(uEl('span',null,'Range'),uEl('span',null,'Dial'),uEl('span',null,'Clicks'),uEl('span',null,'Wind'),uEl('span',null,'Speed'));tbl.appendChild(hdr);
+  const ds=[];for(let d=step;d<=to+1e-9;d+=step)ds.push(Math.round(d*10)/10);
+  let near=null;ds.forEach(d=>{if(near==null||Math.abs(d-S.dist_m)<Math.abs(near-S.dist_m))near=d;});
+  const onRow=Math.abs(near-S.dist_m)<0.5;
+  const showCur=!onRow;   // the current range gets its own row when it is not on the grid
+  const rows=showCur?[...ds,S.dist_m].sort((a,b)=>a-b):ds;
+  rows.forEach(d=>{
+    let sol=null;try{sol=solveShot(tr.pts,nearestPt,z.range,d,angle,S.wind.speed,S.wind.dir,S.mv,click,z.wSpd,z.wDir,stnField(d),cant);}catch(e){}
+    const cur=Math.abs(d-S.dist_m)<0.5,b=uBtn('u-pr'+(cur?' cur':'')+(Math.abs(d-z.range)<0.5?' zero':''),'',()=>{homeInput('dist',d);Bus.notify();uRecentAdd(d);gotoPage('home');});
+    b.setAttribute('aria-label',ut('range',d)+(sol?': dial '+(sol.mrElev>=0?'up ':'down ')+uAng(sol.mrElev,au,2)+' '+aLbl:''));
+    if(!sol){b.append(uEl('span','u-pd',String(Math.round(fdToDisp(d)))),uEl('span','u-pe','—'));tbl.appendChild(b);return;}
+    const wz=Math.abs(sol.mrWind)<0.05,tm=sol.tp&&sol.tp.mach!=null&&sol.tp.mach>0.8&&sol.tp.mach<1.2;
+    b.append(uEl('span','u-pd',String(Math.round(fdToDisp(d)))),
+      uEl('span','u-pe',Math.abs(angInUnit(sol.mrElev,au))<0.05?'0':(sol.mrElev<0?'−':'')+uAng(sol.mrElev,au)),
+      uEl('span','u-pc',String(Math.abs(Math.round(sol.clElev)))),
+      uEl('span','u-pw',wz?'0':(sol.mrWind>0?'R':'L')+uAng(sol.mrWind,au)),
+      uEl('span','u-pv',(sol.tp&&sol.tp.v!=null?U.velRaw(sol.tp.v):'—')+(tm?' ⚠':'')));
+    tbl.appendChild(b);
+  });
+  box.appendChild(tbl);
+  box.appendChild(uEl('div','u-note','Dial = elevation from your turret zero ('+ut('zrange',z.range)+'). Wind uses the wind and stations you have now; R = hold or dial right. ⚠ = transonic (Mach 0.8–1.2). Speed in '+lab('vel',UNITS.vel)+'.'));
+  box.appendChild(uEl('div','u-h','Dope cards · multi-stage, print'));
+}
+
+/* ── r3: sun mode — light paper look for direct sunlight (any page, one tap in the header) ── */
+function uSunApply(){
+  const on=!!APP.sun;document.documentElement.classList.toggle('sun',on);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',on?'#f4f1ea':'#121417');
+  const b=document.getElementById('u-sun');if(b){b.setAttribute('aria-pressed',String(on));b.title=on?'Sun mode on — tap for dark':'Sun mode — light look for bright sun';}
+}
+function uSunToggle(){APP.sun=!APP.sun;saveDB();uSunApply();renderQuick();if(curPage()==='dope')uPlan();if(curPage()==='reticle')uRet();}
+
 /* ── wiring into the existing shell ── */
-function uRender(){try{uChips();uHero();uWindView();uRange();uWindChip();if(curPage()==='reticle')uRet();}catch(e){console.error('skin10',e);}}
+function uRender(){try{uChips();uHero();uWindView();uRange();uWindChip();if(curPage()==='reticle')uRet();if(curPage()==='dope')uPlan();}catch(e){console.error('skin10',e);}}
 function uInit(){
   Object.assign(PAGE_NAMES,{home:'Shoot',dope:'Plan',gear:'Gear',reticle:'Reticle',skins:'Skins'});
   const hb=uById('home-hero');if(hb&&!hb._g){hb._g=true;}
   const wc=uById('home-windchip');if(wc)wc.onclick=uWindSheet;
   window.addEventListener('resize',()=>{uTapeDraw();});
+  uSunApply();   // r3
 }
 
 uInit();
@@ -8464,16 +8546,16 @@ function driveSave(files){
   if(files.every(f=>driveEnqueue(...f)))driveTapSend();else driveRender();
 }
 function driveBackupNow(){
-  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r2-redesign'};
+  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r3-redesign'};
   driveSave([['backups','SEN backup '+driveStamp()+'.json','application/json',JSON.stringify(d,null,1),'backup']]);
 }
 function driveSaveProfile(t,id){
   const b=shareBundle(t,id),type=SHARE_TYPES[t],rec=b&&DB[type].find(x=>x.id===id);if(!b)return;
-  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r2-redesign'},null,1)]]);
+  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r3-redesign'},null,1)]]);
 }
 function driveSaveDope(){
   const c=getCard();if(!c)return;
-  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r2-redesign'},null,1)]];
+  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r3-redesign'},null,1)]];
   const h=dopePrintHTML(c);   // null when the card can't be computed — the JSON still goes
   if(h)f.push(['dope','Dope — '+(c.name||'card')+' (print)','text/html','<!doctype html><meta charset="utf-8"><title>'+esc(c.name||'Dope')+'</title>'+h.replace(/<table>/g,'<table border="1" cellpadding="4" style="border-collapse:collapse">'),'',DRIVE_DOC]);   // → Google Doc
   driveSave(f);
@@ -8485,7 +8567,7 @@ function driveSaveShots(){
   const csv='shot,velocity_ms,velocity_fps,kept,running_sd_ms,time\n'+c.shots.map((v,i)=>[i+1,v.toFixed(2),(v/0.3048).toFixed(1),c.off.includes(i)?'no':'yes',run[i].sd==null?'':run[i].sd.toFixed(2),c.times[i]?new Date(c.times[i]).toISOString():''].join(',')).join('\n')+
     '\n\nkept_n,mean_ms,es_ms,sd_ms\n'+[st.n,st.mean.toFixed(2),st.es.toFixed(2),st.sd==null?'':st.sd.toFixed(2)].join(',')+'\n'+(notes?'\nnotes\n'+q(notes)+'\n':'');
   driveSave([['shots',nm,'text/csv',csv,'',DRIVE_SHEET],   // → Google Sheet
-    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r2-redesign',saved:new Date().toISOString()},null,1)]]);
+    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r3-redesign',saved:new Date().toISOString()},null,1)]]);
 }
 function driveWindRows(){
   const now=Date.now(),win=wavgWin();
@@ -8497,7 +8579,7 @@ function driveSaveWind(){
   const rows=driveWindRows();if(!rows.length||rows.every(r=>!r.readings)){alert('No wind readings to save — connect a Calypso first.');return;}
   const t=new Date().toISOString(),keys=Object.keys(rows[0]);
   driveSave([['wind','Wind '+driveStamp(),'text/csv','time,'+keys.join(',')+'\n'+rows.map(r=>[t,...keys.map(k=>r[k]==null?'':String(r[k]).replace(/,/g,' '))].join(',')).join('\n')+'\n','',DRIVE_SHEET],   // → Google Sheet
-    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r2-redesign'},null,1)]]);
+    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r3-redesign'},null,1)]]);
 }
 // Restore: JSON files in Backups, Profiles and Dope cards, newest first → the normal import.
 async function driveRestoreList(){

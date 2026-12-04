@@ -160,8 +160,23 @@ w.eval(`pickSheet('wx')`);click($('u-wx-local'));await wait(60);
 const lw=J("DB.weathers.find(x=>x.id==='wx-sen-local')");
 chk('r2: Local average = this month over 10 years, QNH + terrain altitude (not the GPS 999 m)',lw&&lw.temp===1.5&&lw.rh===85&&lw.pres===1020&&lw.presType==='sea'&&lw.alt===412&&J('S.curWxId')==='wx-sen-local'&&/start_date=\d{4}-01-01/.test(w.eval('lastUrl')),JSON.stringify(lw));
 
+// 11. r3: Plan at a glance, sun mode, lane label
+w.eval(`Bus.setRifle(DB.rifles.find(x=>/\.25/.test(x.name)).id);Bus.setProj(DB.projectiles.find(p=>/^Altaros ATP Queen/.test(p.name)).id);Bus.setWx('cur',DB.weathers[0].id);homeInput('dist',85);Bus.setWind(3,90,'manual');APP.planStep=10;APP.planTo=150;Bus.notify();gotoPage('dope')`);await wait(40);
+const prs=[...$('plan-quick').querySelectorAll('button.u-pr')];
+chk('r3 Plan: rows every 10 m to 150 m + the current 85 m',prs.length===16&&prs.filter(b=>b.classList.contains('cur')).length===1,prs.length);
+const cur=prs.find(b=>b.classList.contains('cur')),sol85=J('uLast.sol.mrElev');
+chk('…the 85 m row = the Shoot answer (same solver call)',cur&&cur.querySelector('.u-pe').textContent===Math.abs(sol85).toFixed(1).replace('.',',')||cur&&cur.querySelector('.u-pe').textContent===Math.abs(sol85).toFixed(1),cur&&cur.querySelector('.u-pe').textContent+' vs '+sol85);
+chk('…the zero row reads 0 (never −0)',prs.some(b=>b.classList.contains('zero')&&b.querySelector('.u-pe').textContent==='0'));
+click(prs.find(b=>b.querySelector('.u-pd').textContent==='120'));await wait(30);
+chk('…tap a row → that range on Shoot',w.eval('S.dist_m')===120&&w.eval('curPage()')==='home');
+w.eval('gotoPage("dope")');click(btn('plan-quick',/^25$/));chk('…step 25 → rows every 25 m',w.eval('APP.planStep')===25&&[...$('plan-quick').querySelectorAll('button.u-pr .u-pd')].map(e=>e.textContent).slice(0,3).join()==='25,50,75');
+click($('u-sun'));chk('r3 sun mode: one tap in the header → light look, remembered',w.document.documentElement.classList.contains('sun')&&w.eval('APP.sun')===true&&$('u-sun').getAttribute('aria-pressed')==='true');
+w.eval(`gotoPage('home');Bus.setWind(4,90,'manual');Bus.notify()`);await wait(20);
+chk('r3 lane: bend labelled "not to scale"',/bend not to scale/.test(T('home-windview')));
+
 // 9. Restart
 w.eval('saveDB()');await wait(60);const w2=await open(w.localStorage.getItem(SK));
+chk('restart: sun mode kept',w2.document.documentElement.classList.contains('sun'));
 chk('restart: trueSnaps kept',JSON.parse(w2.eval("JSON.stringify(DB.projectiles.some(p=>Array.isArray(p.trueSnaps)&&p.trueSnaps.length===2))"))===true);
 chk('restart: Ultimate still in use, not seeded twice, Advanced mode and recent ranges kept',J.call(null,'0')===0&&JSON.parse(w2.eval("JSON.stringify([APP.layouts.filter(l=>l.tpl==='ultimate').length,activeLayout().tpl,APP.advMode,APP.uRecent.length>0])"))+''==='1,ultimate,true,true',w2.eval("JSON.stringify([APP.layouts.filter(l=>l.tpl==='ultimate').length,activeLayout().tpl,APP.advMode])"));
 chk('no errors',w.errs.length===0&&w2.errs.length===0,w.errs.concat(w2.errs).slice(0,3).join(' / '));

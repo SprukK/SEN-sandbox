@@ -5,6 +5,23 @@ Versions: `V{Main base}-r{n}`. Deploy set per release: `RTI-SEN-Ballistic-Calcul
 
 ---
 
+## V2.18.1-r3-redesign — Plan at a glance, sun mode, wind bend exaggerated
+
+**Owner request (2026-12-04).** Items 6–8 of the layout review: Skin 10 Plan tab, exaggerated bend in the wind-from-above view (labelled), quick light/dark switch for bright sun.
+
+**Change (UI only; no physics change).**
+- **Plan:** the dope for the current session at a glance, above the multi-stage cards — big rows: range · dial (elevation, scope unit) · clicks · wind (R/L) · impact speed (⚠ when transonic). Step 5 / 10 / 25 / 50 / 100 and "to …" (defaults from the current range); the current range is highlighted (its own row when it is off the grid), the zero row is marked "z" and reads 0. Tap a row → that range on Shoot. Each row is the same `solveShot` call Shoot makes (same zero, wind / stations, angle, cant, click). The dope cards (stages, print, export, Drive) are unchanged below.
+- **Sun mode:** ☀ in the header on every page — paper background, near-black text, dark amber elevation, dark blue wind; remembered (`APP.sun`, part of the Display settings group). The reticle view keeps its dark glass. Works on top of custom colours and high contrast.
+- **Wind from above:** the bullet's bend is exaggerated on purpose so a small hold still shows which way it goes, labelled "bend not to scale".
+
+**Tests.** `skin10test.js` 55 → 63 (Plan rows, 85 m row = the Shoot answer, zero row 0, tap → Shoot, step change, sun mode on + kept after restart, lane label).
+
+**Verify.** Every suite in `tests/README.md` green except `bcmigtest.js` 10/1 (pre-existing on Main V2.18.1). Chromium 412 / 780 / 1440 px (dark and sun): no sideways scroll, no console errors.
+
+**Files.** `index.html`, `RTI-SEN-Ballistic-Calculator-V2.18.1-r3-redesign.html`, `sw.js` (CACHE `sen-sandbox-v2.18.1-r3-redesign`), `tests/skin10test.js`, this file, `README.md`.
+
+---
+
 ## V2.18.1-r2-redesign — first-run setup, No BC / BC confirmed, truing snapshots, built-in air, offline fonts
 
 **Owner request (2026-12-04).** Wizard: zero distance also typed by hand; ammo usable without a BC but tagged "No BC"; a BC trued in the app is tagged "BC confirmed" and keeps a snapshot of the truing session; no weather step (weather changes — only a global worst case and a true local average are useful presets). Plus the r2 items from the layout review (1–5).
