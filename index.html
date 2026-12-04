@@ -6,10 +6,7 @@
 <meta name="theme-color" content="#121417">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>SEN Sandbox V2.18.1-r1-redesign</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>SEN Sandbox V2.18.1-r2-redesign</title>
 <style>
 /* ═══════════ SEN PLATFORM V1.24.0 — fold-aware layout: two panes + live solution rail on the inner screen (no physics change) ═══════════ */
 :root{
@@ -520,6 +517,13 @@ html.help-all .help-btn{display:none}
 .ulock{font-size:13px;color:var(--text3)}
 #u-preset{margin-bottom:6px}
 .panel h2 > .btn-xs{float:none!important}   /* the taller + Add no longer floats into the list below it */
+/* r2: fonts ship with the app (fonts/, precached by sw.js) — the numbers keep their width offline. OFL-1.1, via Fontsource 5.x */
+@font-face { font-family: 'Archivo'; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%; src: url(./fonts/archivo-latin-ext-wdth-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Archivo'; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%; src: url(./fonts/archivo-latin-wdth-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(./fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(./fonts/inter-latin-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 100 800; src: url(./fonts/jetbrains-mono-latin-ext-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 100 800; src: url(./fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 /* ═════════ V2.18.1-r1 — SKIN 10 "Ultimate" (sandbox redesign) ═════════
    Graphite + one amber accent for elevation and a cyan for wind (they differ in lightness as well as hue).
    Condensed Archivo numerals, Inter for text, JetBrains Mono for small figures. UI only. */
@@ -528,6 +532,24 @@ html.help-all .help-btn{display:none}
   --mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Archivo',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
   --src-auto:rgba(255,178,26,.12);--src-man:rgba(92,200,255,.14);--tick:rgba(255,178,26,.45);--glow:rgba(255,178,26,.28);--on-accent:#121417}
 html.hc{--text3:#c4c0b6}
+.u-chips3{display:grid;grid-template-columns:1.15fr 1.25fr .8fr;gap:8px;margin-bottom:10px}
+.u-sc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;color:var(--text);text-align:left;cursor:pointer;min-width:0;font:inherit}
+.u-sc .u-scv{font-weight:600;font-size:14px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-sc .u-scs{font-family:var(--mono);font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.u-sc .u-badge{margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-zin{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 10px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);color:var(--text3);font-size:12px}
+.u-zin.on{border-color:var(--accent);color:var(--accent)}
+.u-zin input{width:64px;background:transparent;border:0;color:var(--text);font-family:var(--mono);font-size:16px;text-align:right}
+.u-bcin{width:100%;min-height:48px;background:var(--bg);border:1px solid var(--border2);border-radius:12px;color:var(--text);font-family:var(--mono);font-size:16px;padding:0 12px}
+.u-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;padding:10px 12px;background:var(--bg2);border-radius:14px;font-size:13px}
+.u-kv span{color:var(--text3)}.u-kv b{font-weight:600;font-family:var(--mono);text-align:right;word-break:break-word}
+.u-place{display:flex;gap:8px;margin-top:8px}.u-place input{flex:1;min-height:48px;background:var(--bg);border:1px solid var(--border2);border-radius:12px;color:var(--text);padding:0 12px;font-size:16px}
+.u-bc .u-link{grid-column:1/-1;justify-self:start}
+html.pane-none .page.active{padding-bottom:84px}
+.u-place[hidden]{display:none}
+html.u-chips-on #actbar,html.u-chips-on #sesbar{display:none!important}   /* r2: on Shoot the three chips replace the long session bar */
+html.u-basic #home-layout-bar{display:none}   /* r2: layouts are an Advanced-mode thing */   /* r2: the floating pane button never covers the last row */
+.apphdr .brand svg.u-logo-s{width:24px;height:24px}
 html{background-image:none}
 body{-webkit-tap-highlight-color:transparent}
 .apphdr{background-image:none;border-bottom:1px solid var(--bg3);align-items:center}
@@ -707,7 +729,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 <body>
 
 <div class="apphdr">
-  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#121417"/><circle cx="43" cy="33" r="12" fill="none" stroke="#F3F0E8" stroke-opacity=".35" stroke-width="2"/><path d="M43 17v8M43 41v8M27 33h8M51 33h8" stroke="#F3F0E8" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><path d="M7 40Q22 6 43 33" fill="none" stroke="#FFB21A" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="33" r="3.6" fill="#FFB21A"/><path d="M8 51h11M14 57h9" stroke="#5CC8FF" stroke-width="3" stroke-linecap="round"/></svg>SEN<span class="brand-tag">sandbox</span></div>
+  <div class="brand"><svg class="u-logo-s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 52Q20 6 46 30" fill="none" stroke="#FFB21A" stroke-width="7" stroke-linecap="round"/><circle cx="46" cy="30" r="7" fill="#FFB21A"/><path d="M8 62h16" stroke="#5CC8FF" stroke-width="5" stroke-linecap="round"/></svg>SEN<span class="brand-tag">sandbox</span></div>
   <div class="hpage" id="hdr-page">Home</div>
 </div>
 
@@ -743,6 +765,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
     <button type="button" class="u-cta" onclick="uWizOpen()">New here? Set up your rifle in 60 seconds</button>
   </div>
   <!-- V2.18.1-r1 Skin 10 modules (UI only; values come from renderQuick) -->
+  <div class="u-chips3 mod-off" id="home-chips"></div>
   <div class="u-hero mod-off" id="home-hero" aria-live="polite"></div>
   <div class="u-card u-rng mod-off" id="home-range"></div>
   <button type="button" class="u-wchip mod-off" id="home-windchip">Wind</button>
@@ -1402,7 +1425,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 <div class="page" id="page-settings">
   <div id="settings-body"></div>
   <div class="btnrow"><button class="btn" id="reload-btn" onclick="reloadApp()">Reload app</button></div>
-  <div class="note">SEN Sandbox V2.18.1-r1-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
+  <div class="note">SEN Sandbox V2.18.1-r2-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
 </div>
 
 <!-- V2.18.1-r1 Skin 10 pages -->
@@ -2132,7 +2155,7 @@ let APP={bright:1.0,dual:true,precision:'normal',transonicWarn:true,defaultDrag:
    arrays only where their reader cleans or checks them. Anything else is dropped, so the default stays. */
 const hasKey=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const APP_DEF={...APP};
-const APP_LATER={ultDefault:'boolean',advMode:'boolean',setTab:'string',retMode:'string',uRecent:'array',wizDone:'boolean',   // V2.18.1-r1 Skin 10
+const APP_LATER={ultDefault:'boolean',ultR2:'boolean',advMode:'boolean',setTab:'string',retMode:'string',uRecent:'array',wizDone:'boolean',   // V2.18.1-r1 Skin 10
   advLast:'string',calMount:'number',calMountSrc:'string',chNotes:'string',chrono:'object',chronoStr:'object',drive:'object',fdTipSeen:'boolean',retMig1:'boolean',seeded:'object',fieldDefault:'boolean',help:'object',helpAll:'boolean',hmTgtBrg:'number',hmWindBrg:'number',iosHintOff:'boolean',layoutId:'string',layouts:'array',navTabs:'array',panes:'object',railW:'number',retMag:'number',run:'object',tgtBrgSrc:'string',theme:'object',truTab:'string'};
 const appType=k=>hasKey(APP_DEF,k)?(APP_DEF[k]===null?'string':typeof APP_DEF[k]):hasKey(APP_LATER,k)?APP_LATER[k]:null;
 const nullOk=k=>!hasKey(APP_DEF,k)||APP_DEF[k]===null;
@@ -3102,7 +3125,7 @@ function projSheetList(){
     &&(!q||(x.name+' '+(x.mfg||'')).toLowerCase().includes(q)));
   const box=document.getElementById('sh-list');if(!box)return;
   box.innerHTML=list.length?favSort(list).map(x=>sItem('proj',x.id,favMark(x)+esc(x.name),
-    (x.mass?x.mass+' gr':'')+((x.bcg7>0||x.bcg1>0)?'':' · no BC'),x.id===S.projId)).join('')
+    (x.mass?x.mass+' gr':'')+((x.bcg7>0||x.bcg1>0)?(x.bcTrued?' · BC confirmed ✓':''):' · No BC'),x.id===S.projId)).join('')
     :'<div class="note">Nothing matches. Clear the search, or add a projectile under Profiles.</div>';
   const cp=getProj(),on=box.querySelector('.sitem.on');   // V2.18.1-r1: a missing BC is typed right here
   if(cp&&on&&!(cp.bcg7>0||cp.bcg1>0))on.after(uBcRow(cp,()=>{projSheetList();}));
@@ -3131,6 +3154,7 @@ function pickSheet(kind){
     const zw=getRifle()?zeroWx():null;
     openSheet('<h3>Current weather</h3><div class="slist">'+(zw?sItem('wx',ZERO_WX,esc(ZERO_WX_LABEL),ut('temp',zw.temp)+' · '+ut('pres',zw.pres)+' station · '+zw.rh+'% · wind '+ut('wind',zw.wSpd)+' @ '+zw.wDir+'°',S.curWxId===ZERO_WX):'')+favSort(DB.weathers).map(w=>sItem('wx',w.id,favMark(w)+esc(w.name),
       ut('temp',w.temp)+' · '+ut('pres',w.pres)+(w.presType==='sea'?' QNH':'')+' · '+w.rh+'%',w.id===S.curWxId)).join('')+'</div>');
+    uWxPresets();   // r2
   }else if(kind==='dist'){
     openSheet('<h3>Target distance</h3><div class="fld"><label>Distance</label><input type="number" id="sh-num" data-q="range" step="5" value="'+S.dist_m+'"></div>'+
       '<div class="btnrow"><button class="btn primary" onclick="sheetSetNum(\'dist\')">Set</button><button class="btn" onclick="closeSheet()">Cancel</button></div>');
@@ -3579,7 +3603,7 @@ function gotoPage(p){
   const more=document.getElementById('nav-more');
   if(more)more.classList.toggle('on',p!=='home'&&!navTabs().includes(navKey(p)));   // V2.11.0 r8: any page not on the bar
   advSync(p);  // V2.11.0 r6
-  uNavSync(p);   // V2.18.1-r1: four fixed tabs
+  uNavSync(p);uChipsMode(p);   // V2.18.1-r1: four fixed tabs · r2: chips replace the session bar on Shoot
   hdrPage(p);  // V2.11.0 r1
   navTrack(prevPg,p);  // V2.11.0 r2
   window.scrollTo(0,0);
@@ -4271,7 +4295,7 @@ function dopeRfRender(){
 }
 function exportDope(){
   const c=getCard();if(!c)return;
-  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r1-redesign'},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r2-redesign'},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(c.name||'dope')+'.json';a.click();
 }
 function deleteDope(){
@@ -4732,7 +4756,8 @@ function tuSolve(){
     const spread=Math.max(...bands.map(b=>b.bc))-Math.min(...bands.map(b=>b.bc));
     body+=`<div class="flag ${spread>0.02?'warn':'info'}">BC ${spread>0.02?'changes':'is roughly constant'} across velocity bands (spread ${fx(spread,3)}). ${spread>0.02?'This is the signature of a drag curve that bends differently than the '+drag.toUpperCase()+' reference — the banded model captures it; a single BC would not.':'A single BC would model this projectile adequately over the measured range.'}</div>`;
   }
-  result.pid=p.id;tuLastResult=result;   // V2.16.2 TR-01: Apply writes to this projectile only
+  result.pid=p.id;result.pts=pts;result.mv=mv;result.air={temp:tC,pres:hPa,rh,src:'True my BC page (station pressure)'};   // r2: for the snapshot
+  tuLastResult=result;   // V2.16.2 TR-01: Apply writes to this projectile only
   document.getElementById('tu-proj-note').textContent='';
   document.getElementById('tu-apply-btn').textContent='Apply to '+p.name;
   document.getElementById('tu-result').style.display='block';
@@ -4744,7 +4769,7 @@ function tuApply(){
   if(!tuLastResult)return;
   const p=DB.projectiles.find(x=>x.id===tuLastResult.pid);
   if(!p)return;
-  const drag=tuLastResult.drag, key=drag==='g7'?'bcg7':'bcg1';
+  const drag=tuLastResult.drag, key=drag==='g7'?'bcg7':'bcg1',bcBefore=p[key]>0?p[key]:null;   // r2
   if(tuLastResult.mode==='single'){
     p[key]=+tuLastResult.bc.toFixed(4);
     p.bcBands=null;
@@ -4754,6 +4779,7 @@ function tuApply(){
     p[key]=+tuLastResult.bands[0].bc.toFixed(4); // representative single for legacy paths
     p.bcTrued='banded·'+drag+'·'+new Date().toISOString().slice(0,10);p.bcConv='native';
   }
+  {const R=tuLastResult;uSnapAdd(p,{method:R.mode,drag,bc:p[key],bcBefore,mv:R.mv,points:R.pts,bands:R.mode==='banded'?p.bcBands.bands:[],air:R.air,dists:(R.pts||[]).map(q=>q.d)});}   // r2: the session behind it
   if(S.projId===p.id)Bus.pullFromProfiles(['bc']);   // V2.16.4 P-01: the session flies the trued BC (as tdApply)
   saveDB();Bus.notify();
   alert('Trued BC applied to '+p.name+'.');
@@ -4824,7 +4850,7 @@ function tdSolve(){
   const half=click/2,sum=fit.sens.reduce((t,x)=>t+x*x,0),band=sum>0?Math.max(half,rows.length>1?fit.rms:0)/Math.sqrt(sum):Infinity;
   const mv0=S.mv;let bMv=null;try{S.mv=mv0+1;const f2=tdFit(rows,maxD);bMv=f2.err?null:f2.bc;}finally{S.mv=mv0;}
   const maker=drag==='g7'?p.bcg7:p.bcg1,pct=maker>0?(fit.bc/maker-1)*100:null;
-  tdLast={pid:p.id,drag,bc:fit.bc,ds:rows.map(r=>r.d)};
+  tdLast={pid:p.id,drag,bc:fit.bc,ds:rows.map(r=>r.d),band:isFinite(band)?band:null,mv:S.mv,rows:rows.map(r=>({d:r.d,a:r.a,dial:+r.dial,unit,off:r.off}))};   // r2: + snapshot data
   const scs=el('div','scs');
   const card=(lbl,val,sub,cls)=>{const c=el('div','sc'+(cls?' '+cls:''));c.append(el('div','sl',lbl),el('div','sv',val),el('div','su',sub));return c;};
   scs.append(card('Trued BC '+drag.toUpperCase(),fx(fit.bc,4),'± '+(isFinite(band)?fx(band,4):'—')+(rows.length>1&&fit.rms>half?' (scatter)':' (½ click)')+' · '+fx((fit.bc*LB2KGM2),1)+' kg/m²','accent'),
@@ -4843,8 +4869,9 @@ function tdSolve(){
 }
 function tdApply(){
   if(!tdLast)return;const p=DB.projectiles.find(x=>x.id===tdLast.pid);if(!p)return;
-  const key=tdLast.drag==='g7'?'bcg7':'bcg1';
+  const key=tdLast.drag==='g7'?'bcg7':'bcg1',bcBefore=p[key]>0?p[key]:null;   // r2
   p[key]=+tdLast.bc.toFixed(4);p.bcBands=null;
+  uSnapAdd(p,{method:'drops',drag:tdLast.drag,bc:p[key],bcBefore,unc:tdLast.band,mv:tdLast.mv,rows:tdLast.rows,dists:tdLast.ds});   // r2: the session behind it
   p.bcTrued='drops·'+tdLast.drag+'·'+new Date().toISOString().slice(0,10)+'·'+tdLast.ds.join('+')+'m';p.bcConv='native';   // V2.16.1 D-01
   if(S.projId===p.id)Bus.pullFromProfiles(['bc']);
   saveDB();Bus.notify();alert('Trued BC '+p[key]+' applied to '+p.name+'.');
@@ -4929,7 +4956,7 @@ function saveWx(id){
   saveDB();closeModal();renderProfiles();refreshSelects();Bus.notify();
 }
 function exportAll(){
-  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r1-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
+  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r2-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sen-ballistics-export.json';a.click();
 }
 function importAll(input){
@@ -4953,7 +4980,7 @@ const IMPORT_FIELDS={
   rifles:{id:'s',name:'s',cal:'s',twist:'n',twistDir:'s',blen:'n',sight:'n',mv:'n',zero:'n',notes:'s',scopeId:'s',railOn:'b',railMrad:'n',railUnit:'s',downClicks:'ns',zwSpd:'n',zwDir:'n',zTemp:'n',zPres:'n',zPresType:'s',zAlt:'n',zRH:'n',reg1:'ns',reg2:'ns',ssj:'b',regDelta:'ns',dwell:'ns',fav:'b',mvt:'mvt'},
   scopes:{id:'s',name:'s',sku:'s',adjUnit:'s',click:'n',elev:'n',wind:'n',cpr:'n',magMin:'n',magMax:'n',reticleId:'s0',source:'s',notes:'s',fav:'b'},
   reticles:{id:'s',name:'s',fp:'s',renderer:'s',dotMrad:'n',hashStep:'n',hashMark:'n',hashes:'nums',windHashes:'nums',treeRows:'nums',verified:'b',confNote:'s',notes:'s',fav:'b'},
-  projectiles:{id:'s',name:'s',cal:'s',mfg:'s',type:'s',diam:'n',mass:'n',oal:'n',bcg7:'n',bcg1:'n',c:'n',ff:'n',notes:'s',fav:'b',noseL:'n',rtr:'n',meplat:'n',baseD:'n',dens:'n',bcTrued:'s',bcConv:'s',bcBands:'bands'},   // V2.16.4 P-02: trued state
+  projectiles:{id:'s',name:'s',cal:'s',mfg:'s',type:'s',diam:'n',mass:'n',oal:'n',bcg7:'n',bcg1:'n',c:'n',ff:'n',notes:'s',fav:'b',noseL:'n',rtr:'n',meplat:'n',baseD:'n',dens:'n',bcTrued:'s',bcConv:'s',bcBands:'bands',trueSnaps:'snaps'},   // V2.16.4 P-02: trued state
   weathers:{id:'s',name:'s',temp:'n',pres:'n',presType:'s',rh:'n',alt:'n',notes:'s',fav:'b'},
   dopeCards:{id:'s',name:'s',rifleId:'s0',projId:'s0',cwxId:'s0',mv:'n',zero:'n',notes:'s',stages:'stages',fav:'b'},
   ranges:{id:'s',name:'s',notes:'s',mode:'s',stations:'stns',fav:'b'},   // V2.2.0 CORE-17 wind-station placements
@@ -4973,6 +5000,7 @@ const IMPORT_CHECK={
   mvt:v=>Array.isArray(v)&&v.every(o=>o&&isNum(o.t)&&isNum(o.v)),
   stages:v=>Array.isArray(v)&&v.every(st=>st&&isStr(st.id)&&isStr(st.name)&&Array.isArray(st.dists)&&st.dists.every(d=>d&&isStr(d.id)&&['range','angle','wind','wdir'].every(k=>isNum(d[k])))),
   stns:v=>Array.isArray(v)&&v.length<=32&&v.every(t=>t&&typeof t==='object'&&isStr(t.id)),
+  snaps:v=>uSnapsOk(v),   // r2: truing snapshots — only already-clean records pass
   bands:v=>v&&(v.drag==='g1'||v.drag==='g7')&&Array.isArray(v.bands)&&v.bands.length>=1&&v.bands.length<=16&&v.bands.every(b=>b&&isNum(b.vHi)&&isNum(b.vLo)&&isNum(b.bc)&&b.bc>0&&b.vHi>b.vLo)
 };
 /* V2.16.4 D-06: imported numbers and choices must be ones the forms (and the owner's own data, T-1) can hold.
@@ -5147,7 +5175,7 @@ function impPref(g,on){IMP.prefs.take[g]=!!on;renderImportReview();}
    bar, other settings. Only the groups that differ from this phone are listed. Drive state and install flags (catalog
    seeding, one-time migrations) belong to the phone and are never imported. */
 const PREF_GROUPS=[['units','Units'],['display','Display — number format, dual units, text size, contrast, help'],['colours','Colours'],['layouts','Home layouts and pane widths'],['nav','Bottom bar'],['other','Other settings — wind average, solver options, latitude, stations …']];
-const PREF_KEYS={display:['dual','precision','contrast','fontScale','bright','numFmt','help','helpAll','transonicWarn','wakeLock','retMag','iosHintOff'],colours:['theme'],layouts:['layouts','layoutId','panes','railW','fieldDefault','ultDefault'],nav:['navTabs']};
+const PREF_KEYS={display:['dual','precision','contrast','fontScale','bright','numFmt','help','helpAll','transonicWarn','wakeLock','retMag','iosHintOff'],colours:['theme'],layouts:['layouts','layoutId','panes','railW','fieldDefault','ultDefault','ultR2'],nav:['navTabs']};
 const PREF_NEVER=['drive','seeded','retMig1'];
 function prefGroupOf(k){for(const g in PREF_KEYS)if(PREF_KEYS[g].includes(k))return g;return 'other';}
 function prefGroupsDiffering(inc){
@@ -5923,6 +5951,7 @@ const HOME_MODS={
   chronograph:{el:'home-chronograph',name:'Chrono Graph — live shot waveform'},   // V2.16.0
   timer:{el:'home-timer',name:'Card timer + shot count'},
   course:{el:'home-course',name:'Course runner (stage · targets · calls)'},
+  chips:{el:'home-chips',name:'Rifle · Ammo · Air chips (Skin 10)'},   // r2
   hero:{el:'home-hero',name:'Answer — big dial + wind (Skin 10)'},   // V2.18.1-r1
   range:{el:'home-range',name:'Range tape + keypad (Skin 10)'},
   windchip:{el:'home-windchip',name:'Wind clock button (Skin 10)'},
@@ -5936,7 +5965,7 @@ const LAYOUT_TPL={
   bigbore:{name:'Big bore',on:['course','solution','turret','live','cond','inputs'],set:{dist:null,timerMin:20,shots:25}},
   blank:{name:'New layout',on:['solution','inputs'],set:{dist:null,timerMin:20,shots:25}},
   field:{name:'Default',on:['summary','answer','distance','devices','solution','turret'],set:{dist:null,timerMin:20,shots:25}},  // V2.11.0 r1
-  ultimate:{name:'Ultimate',on:['summary','hero','range','windchip','windview','devices'],set:{dist:null,timerMin:20,shots:25}}   // V2.18.1-r1 Skin 10
+  ultimate:{name:'Ultimate',on:['chips','hero','range','windchip','windview','devices'],set:{dist:null,timerMin:20,shots:25}}   // V2.18.1-r1 Skin 10
 };
 function layoutFromTpl(t,name){
   const T=LAYOUT_TPL[t]||LAYOUT_TPL.default;
@@ -5991,6 +6020,12 @@ function initLayouts(){
     if(F)APP.layouts=APP.layouts.filter(l=>l!==F);else F=layoutFromTpl('ultimate');
     if(!Array.isArray(F.modsInner))F.modsInner=normMods(F.mods.map(m=>({...m,side:m.id==='windchip'||m.id==='windview'?'r':'l'})),true);   // inner screen / PC: the wind on the right
     APP.layouts.unshift(F);APP.layoutId=F.id;APP.ultDefault=true;
+  }
+  // r2: an Ultimate layout from r1 shows the session bar — swap it for the three chips, once
+  if(!APP.ultR2){
+    APP.layouts.forEach(l=>{if(l.tpl!=='ultimate')return;[l.mods,l.modsInner].forEach(ms=>{if(!Array.isArray(ms))return;
+      const a=ms.find(m=>m.id==='summary'),b=ms.find(m=>m.id==='chips');if(a&&b&&a.on&&!b.on){a.id='chips';b.id='summary';}});});
+    APP.ultR2=true;
   }
   if(!APP.layouts.some(l=>l.id===APP.layoutId))APP.layoutId=APP.layouts[0].id;
   if(damaged){saveDB();senToast((damaged>1?damaged+' damaged Home layouts were':'A damaged Home layout was')+' removed or reset.');}
@@ -7682,8 +7717,15 @@ function uHero(){
   const h=uById('home-hero');if(!h)return;h.replaceChildren();
   const L=uLast;
   if(!L||!L.sol){
-    const msg=uEl('div','u-empty',L&&L.status?L.status:'Choose a rifle, ammo and weather to see where to dial.');h.appendChild(msg);
-    if(L&&L.tr&&L.tr.bcPending){const c=uBtn('u-cta','Type its BC now',()=>pickSheet('proj'));c.style.gridColumn='1/-1';h.appendChild(c);}
+    const r=getRifle(),p=getProj(),pend=L&&L.tr&&L.tr.bcPending;
+    const [t,cta,fn]=!r?['Choose a rifle — or set one up in 60 seconds.','Set up a rifle',()=>uWizOpen()]
+      :!p?['Choose the ammo you shoot.','Choose ammo',()=>pickSheet('proj')]
+      :pend?['No BC — add it to get dope. '+p.name+' stays tagged “No BC” until you type the maker’s BC or true it.','Add the BC',()=>pickSheet('proj')]
+      :!S.curWxId?['Choose the air (weather) you shoot in.','Choose air',()=>pickSheet('wx')]
+      :[L&&L.status?L.status.replace(/\s*\(Trajectory tab\)/,''):'No solution yet.',null,null];
+    h.appendChild(uEl('div','u-empty',t));
+    if(cta){const c=uBtn('u-cta',cta,fn);c.style.gridColumn='1/-1';h.appendChild(c);}
+    if(pend){const c=uBtn('u-cta2','True it (More → True my BC)',()=>gotoPage('truing'));c.style.gridColumn='1/-1';h.appendChild(c);}
     return;
   }
   const{sol,tr,scope,au,aLbl}=L,up=sol.mrElev>=0;
@@ -7896,7 +7938,7 @@ function uGear(){
   box.appendChild(uEl('div','u-h','In use'));
   const li=(t,s,go,fn,badge)=>{const b=uBtn('','',fn);const c=uEl('span');c.append(uEl('span','u-t',t),uEl('span','u-s',s));b.append(uEl('span','u-ic','•'),c);
     const right=uEl('span','u-go');if(badge)right.appendChild(badge);right.appendChild(document.createTextNode(' '+go));b.appendChild(right);return b;};
-  const bcB=()=>{if(!p)return null;const has=p.bcg7>0||p.bcg1>0;const tr=!!p.bcTrued;return uEl('span','u-badge '+(has?(tr?'ok':''):'need'),has?(p.bcg7>0?'G7 '+fx(p.bcg7,3):'G1 '+fx(p.bcg1,3))+(tr?' trued':''):'needs BC');};
+  const bcB=()=>p?uBcBadge(p):null;   // r2: No BC / BC confirmed
   const list=uEl('div','u-list');
   list.append(li('Rifle',r?r.name+(r.cal?' · '+r.cal:'')+(r.twist?' · 1:'+fx(r.twist/25.4,1)+'″':''):'— choose —','›',()=>pickSheet('rifle')),
     li('Scope',sc?sc.name+' · '+fx(sc.click,sc.click<0.1?3:2)+' '+angLabel(sc.adjUnit||'mil'):'—','›',()=>{if(r)openRifleForm(r.id);}),
@@ -7904,6 +7946,8 @@ function uGear(){
     li('Zero',r?ut('zrange',r.zero)+' · '+ut('temp',r.zTemp)+' · '+ut('pres',r.zPres)+(r.zPresType==='sea'?' QNH':' station'):'—','›',()=>{if(r)openRifleForm(r.id);}),
     li('Weather now',cw?cw.name:S.curWxId===ZERO_WX?ZERO_WX_LABEL:'— choose —','›',()=>pickSheet('wx')));
   box.appendChild(list);
+  const hist=p?uSnapList(p):null;   // r2: every truing session behind the BC
+  if(hist){box.appendChild(uEl('div','u-h','BC history · '+p.name));box.appendChild(hist);}
   const others=DB.rifles.filter(x=>x.id!==S.rifleId);
   if(others.length){box.appendChild(uEl('div','u-h','Other rifles'));const ol=uEl('div','u-list plain');
     favSort(others).slice(0,8).forEach(x=>{const b=uBtn('','',()=>{Bus.setRifle(x.id);uGear();});const c=uEl('span');c.append(uEl('span','u-t',x.name),uEl('span','u-s',[x.cal,x.mv?ut('vel',x.mv):null,rifleScope(x)?.name].filter(Boolean).join(' · ')));b.append(c,uEl('span','u-go','Use'));b.lastChild.style.color='var(--accent)';ol.appendChild(b);});
@@ -7933,7 +7977,7 @@ function openMore(){
   const cur=curPage();
   const item=([k,ic,t,s])=>{const b=uBtn(k===cur?'on':'','',()=>{closeSheet();k==='adv'?goAdv():gotoPage(k);});b.dataset.page=k;const c=uEl('span');c.append(uEl('span','u-t',t),uEl('span','u-s',s));b.append(uEl('span','u-ic',ic),c,uEl('span','u-go','›'));return b;};
   box.appendChild(uEl('div','u-h','Tools'));const t=uEl('div','u-list nav navsheet');U_TOOLS.forEach(x=>t.appendChild(item(x)));box.appendChild(t);
-  const tog=uBtn('u-tog'+(APP.advMode?' on':''),'',()=>{APP.advMode=!APP.advMode;saveDB();openMore();});
+  const tog=uBtn('u-tog'+(APP.advMode?' on':''),'',()=>{APP.advMode=!APP.advMode;saveDB();uChipsMode();openMore();});
   const tc=uEl('span');tc.style.flex='1';tc.append(uEl('span','u-t','Advanced mode'),uEl('span','u-s','Design Bench, formulas, Shoot layouts'));tc.firstChild.style.cssText='font-weight:600;display:block';tc.lastChild.style.cssText='font-size:12px;color:var(--text3);display:block';
   tog.append(tc,uEl('span','u-sw'));tog.setAttribute('aria-pressed',APP.advMode?'true':'false');box.appendChild(tog);
   if(APP.advMode){const a=uEl('div','u-list nav navsheet');U_ADV.forEach(x=>a.appendChild(item(x)));box.appendChild(a);}
@@ -8005,8 +8049,8 @@ function uWizClose(){const w=uById('u-wiz');if(w)w.hidden=true;APP.wizDone=true;
 function uWizRender(){
   const box=uById('u-wiz-in');if(!box||!uWiz)return;box.replaceChildren();
   const W=uWiz;
-  const top=uEl('div','u-row');top.append(uEl('span','u-ptitle','SEN'),uEl('span','u-note','Step '+W.step+' of 3'));top.firstChild.style.margin='0';box.appendChild(top);
-  const pr=uEl('div','u-prog');[1,2,3].forEach(i=>pr.appendChild(uEl('span',i<=W.step?'on':'')));box.appendChild(pr);
+  const top=uEl('div','u-row');top.append(uEl('span','u-ptitle','SEN'),uEl('span','u-note','Step '+W.step+' of 2'));top.firstChild.style.margin='0';box.appendChild(top);
+  const pr=uEl('div','u-prog');[1,2].forEach(i=>pr.appendChild(uEl('span',i<=W.step?'on':'')));box.appendChild(pr);
   const nav=(back,nextT,next)=>{const n=uEl('div','u-wiz-nav');n.append(uBtn('',back?'Back':'Close',back||uWizClose),uBtn('go',nextT,next));return n;};
   const opts=(list,cur,fn)=>{const o=uEl('div','u-opts');list.forEach(([k,t])=>o.appendChild(uBtn(k===cur?'on':'',t,()=>fn(k))));return o;};
   const num=(lbl,unit,get,set,stp,dec)=>{const c=uEl('div','u-num');c.appendChild(uEl('div','u-lbl',lbl));const row=uEl('div','u-nr'),i=uEl('input');i.type='text';i.inputMode='decimal';i.value=fx(get(),dec||0);i.setAttribute('aria-label',lbl);
@@ -8025,39 +8069,42 @@ function uWizRender(){
       num('Sight height','mm · bore centre to scope centre',()=>W.sight,v=>{W.sight=v;},1));
     box.appendChild(two);
     box.appendChild(uEl('div','u-lbl','Zero distance'));
-    box.appendChild(opts([[25,'25 m'],[50,'50 m'],[100,'100 m'],[200,'200 m']],W.zero,k=>{W.zero=k;uWizRender();}));
+    const zo=opts([[25,'25 m'],[50,'50 m'],[100,'100 m'],[200,'200 m']],W.zero,k=>{W.zero=k;uWizRender();});
+    // r2: any other zero distance, typed in the range unit
+    const zw=uEl('label','u-zin'+([25,50,100,200].includes(W.zero)?'':' on')),zi=uEl('input');zi.type='text';zi.inputMode='decimal';zi.placeholder='other';zi.setAttribute('aria-label','Zero distance — other ('+lab('range',fdUnit())+')');
+    if(![25,50,100,200].includes(W.zero))zi.value=fx(fdToDisp(W.zero),0);
+    zi.addEventListener('change',()=>{const v=uNum(zi.value);if(v>0){W.zero=Math.max(1,Math.min(2000,Math.round(fdToM(v)*10)/10));uWizRender();}else zi.value='';});
+    zw.append(zi,uEl('span',null,lab('range',fdUnit())));zo.appendChild(zw);box.appendChild(zo);
     box.appendChild(uEl('div','u-lbl','Scope click'));
     box.appendChild(opts([['0.1mil','0.1 mil'],['0.25moa','¼ MOA'],['0.125moa','⅛ MOA']],W.click,k=>{W.click=k;uWizRender();}));
     box.appendChild(nav(null,'Next · Ammo →',()=>{uWizMakeRifle();W.step=2;uWizRender();}));
     box.appendChild(uBtn('u-link','Skip — I’ll set it up later',uWizClose));
   }else if(W.step===2){
     const rc=getRifle()?.cal;
-    box.append(uEl('h2',null,'Your ammo'),uEl('div','u-note','Search, or add your own. A missing BC can be typed right here — you can true it later.'));
+    box.append(uEl('h2',null,'Your ammo'),uEl('div','u-note','Search, or add your own. No BC yet? Use it anyway — it stays tagged “No BC” and the dope waits until you add one or true it. You can true it later.'));
     const f=uEl('label','u-num');f.style.display='flex';f.style.alignItems='center';const si=uEl('input');si.type='text';si.placeholder='Search name / maker…';si.setAttribute('aria-label','Search ammo');si.style.border='0';si.style.background='transparent';f.appendChild(si);box.appendChild(f);
     const pk=uEl('div','u-pick');box.appendChild(pk);
     const draw=()=>{const q=si.value.trim().toLowerCase();pk.replaceChildren();
       const list=DB.projectiles.filter(x=>(!rc||x.cal===rc)&&(!q||(x.name+' '+(x.mfg||'')).toLowerCase().includes(q)));
       favSort(list).slice(0,12).forEach(x=>{const has=x.bcg7>0||x.bcg1>0;const b=uBtn(x.id===S.projId?'on':'','',()=>{Bus.setProj(x.id);draw();});
-        b.append(uEl('span','u-pn',x.name),uEl('span','u-badge'+(has?'':' need'),has?(x.bcg7>0?'G7 '+fx(x.bcg7,3):'G1 '+fx(x.bcg1,3)):'needs BC'),uEl('span','u-pm',x.mass?x.mass+' gr':''));pk.appendChild(b);
+        b.append(uEl('span','u-pn',x.name),uBcBadge(x),uEl('span','u-pm',x.mass?x.mass+' gr':''));pk.appendChild(b);
         if(!has&&x.id===S.projId)pk.appendChild(uBcRow(x,draw));});
       if(!list.length)pk.appendChild(uEl('div','u-note','Nothing in the library for '+(rc||'this calibre')+' — add your own below.'));};
     si.addEventListener('input',draw);draw();
     box.appendChild(uEl('div','u-h','Add your own'));
-    const two=uEl('div','u-2');const mass={v:rc&&U_CAL_DEF[rc]?(U_CAL_DEF[rc][3]>600?175:30):30},bc={v:0.3};
-    two.append(num('Weight','grains',()=>mass.v,v=>{mass.v=v;},1,1),num('BC (G7)','lb/in² · from the maker',()=>bc.v,v=>{bc.v=v;},0.005,3));
-    box.append(two,uBtn('u-cta2','Add and use it',()=>{if(!(mass.v>0&&bc.v>0&&bc.v<=2))return;const cal=rc||W.cal,d=U_CAL_DEF[cal]?U_CAL_DEF[cal][0]:7.62;
-      const rec={id:uid(),name:'My '+cal+' '+fx(mass.v,0)+' gr',cal,type:'slug',mfg:'',diam:d,mass:mass.v,oal:0,bcg7:bc.v,bcg1:0,c:0,ff:0,notes:'Added in the first-run setup · maker BC, not trued'};
+    const two=uEl('div','u-2');const mass={v:rc&&U_CAL_DEF[rc]?(U_CAL_DEF[rc][3]>600?175:30):30};
+    const bw=uEl('div','u-num');bw.appendChild(uEl('div','u-lbl','BC (G7) — optional'));const bi=uEl('input');bi.type='text';bi.inputMode='decimal';bi.placeholder='leave empty if unknown';bi.setAttribute('aria-label','BC G7, optional');bi.className='u-bcin';
+    bw.append(bi,uEl('div','u-note','lb/in² · from the maker'));
+    two.append(num('Weight','grains',()=>mass.v,v=>{mass.v=v;},1,1),bw);
+    box.append(two,uBtn('u-cta2','Add and use it',()=>{const t=bi.value.trim(),bc=t?uNum(t):0;
+      if(!(mass.v>0)||(t&&!(bc>0&&bc<=2))){bi.focus();return;}
+      const cal=rc||W.cal,d=U_CAL_DEF[cal]?U_CAL_DEF[cal][0]:7.62;
+      const rec={id:uid(),name:'My '+cal+' '+fx(mass.v,0)+' gr',cal,type:'slug',mfg:'',diam:d,mass:mass.v,oal:0,bcg7:bc>0?bc:0,bcg1:0,c:0,ff:0,
+        notes:bc>0?'Added in the first-run setup · maker BC, not trued':'Added in the first-run setup · No BC yet — add the maker’s or true it'};
       if(nameClash(DB.projectiles,null,rec.name,'projectile'))rec.name+=' ('+(DB.projectiles.length+1)+')';
       DB.projectiles.push(rec);saveDB();refreshSelects();Bus.setProj(rec.id);draw();}));
-    box.appendChild(nav(()=>{W.step=1;uWizRender();},'Next · Weather →',()=>{W.step=3;uWizRender();}));
-  }else{
-    box.append(uEl('h2',null,'Weather now'),uEl('div','u-note','Type the pressure your weather app shows (sea level, QNH) — the app converts it for your altitude. You can change this any time from the session bar.'));
-    const pk=uEl('div','u-pick');
-    const zw=getRifle()?zeroWx():null;
-    if(zw){const b=uBtn(S.curWxId===ZERO_WX?'on':'','',()=>{Bus.setWx('cur',ZERO_WX);uWizRender();});b.append(uEl('span','u-pn',ZERO_WX_LABEL),uEl('span','u-pm',''),uEl('span','u-pm',ut('temp',zw.temp)+' · '+ut('pres',zw.pres)+' station'));pk.appendChild(b);}
-    DB.weathers.slice(0,6).forEach(w=>{const b=uBtn(w.id===S.curWxId?'on':'','',()=>{Bus.setWx('cur',w.id);uWizRender();});b.append(uEl('span','u-pn',w.name),uEl('span','u-pm',''),uEl('span','u-pm',ut('temp',w.temp)+' · '+ut('pres',w.pres)+(w.presType==='sea'?' QNH':'')+' · '+w.rh+' %'));pk.appendChild(b);});
-    box.appendChild(pk);
-    box.appendChild(nav(()=>{W.step=2;uWizRender();},'Done — shoot',()=>{uWizClose();gotoPage('home');}));
+    box.appendChild(nav(()=>{W.step=1;uWizRender();},'Done — shoot',()=>{if(!S.curWxId&&getRifle())Bus.setWx('cur',ZERO_WX);uWizClose();gotoPage('home');}));
+    box.appendChild(uEl('div','u-note','Weather is not part of the rifle — it is picked on the Shoot screen each time (Air). Until then the rifle’s zero air is used.'));
   }
 }
 function uWizMakeRifle(){
@@ -8082,12 +8129,173 @@ function uBcRow(x,after){
   const use=uBtn('u-use','Use',()=>{const v=uNum(i.value);if(!(v>0&&v<=2)){i.focus();return;}
     if(kind==='g7')x.bcg7=v;else x.bcg1=v;x.notes=((x.notes||'').replace(/BC PENDING[^·]*/i,'').trim()+' · maker BC '+kind.toUpperCase()+' '+v+' typed in the picker, not trued').replace(/^ · /,'');
     saveDB();Bus.setProj(x.id);Bus.pullFromProfiles&&Bus.pullFromProfiles(['bc']);Bus.notify();if(after)after();});
-  row.append(g,i,use,uEl('div','u-bcn','No BC yet — type the maker’s to shoot now (maker BCs are often 10–20 % optimistic; true it later).'));
+  const skip=uBtn('u-link','Use without BC',()=>{if(uById('sh-list'))closeSheet();Bus.notify();});
+  row.append(g,i,use,uEl('div','u-bcn','No BC yet — type the maker’s to get dope now (maker BCs are often 10–20 % optimistic; true it later), or use it without: it stays tagged “No BC”.'),skip);
   return row;
 }
 
+/* ── r2: BC tags — "No BC" until there is one, "BC confirmed" once trued in this app ── */
+function uBcBadge(p){
+  const has=p&&(p.bcg7>0||p.bcg1>0),ok=has&&!!p.bcTrued;
+  const v=!has?'':(p.bcg7>0?'G7 '+fx(p.bcg7,3):'G1 '+fx(p.bcg1,3));
+  return uEl('span','u-badge '+(has?(ok?'ok':''):'need'),!has?'No BC':ok?'BC confirmed · '+v:v);
+}
+
+/* ── r2: truing snapshot — the whole session behind a confirmed BC, kept on the projectile ──
+   Made when the owner applies a truing result (True my BC: downrange velocity / velocity bands; impacts).
+   Numbers are stored canonical (SI, BC lb/in²); shown through the unit toggles. The newest is first; at most U_SNAP_MAX. */
+const U_SNAP_MAX=20;
+const U_METHOD={single:'Downrange velocity',banded:'Velocity bands',drops:'Impacts (dial that centred the group)'};
+function uSnapClean(x){
+  const n=v=>typeof v==='number'&&isFinite(v)?v:null,t=(v,k)=>typeof v==='string'?v.slice(0,k||80):null;
+  const arr=(v,m,f)=>Array.isArray(v)?v.slice(0,m).map(f).filter(o=>o!=null):[];
+  const o=x&&typeof x==='object'?x:{};
+  const air=o.air&&typeof o.air==='object'?o.air:{},wd=o.wind&&typeof o.wind==='object'?o.wind:{},r=o.rifle&&typeof o.rifle==='object'?o.rifle:{},sh=o.shots&&typeof o.shots==='object'?o.shots:null;
+  return{at:t(o.at,30),method:['single','banded','drops'].includes(o.method)?o.method:'single',drag:o.drag==='g1'?'g1':'g7',
+    bc:n(o.bc),bcBefore:n(o.bcBefore),unc:n(o.unc),mv:n(o.mv),
+    shots:sh?{v:arr(sh.v,64,n),src:t(sh.src,40)}:null,
+    points:arr(o.points,16,q=>q&&n(q.d)!=null&&n(q.v)!=null?{d:n(q.d),v:n(q.v)}:null),
+    rows:arr(o.rows,16,q=>q&&n(q.d)!=null?{d:n(q.d),a:n(q.a)||0,dial:n(q.dial),unit:t(q.unit,8),off:n(q.off)||0}:null),
+    bands:arr(o.bands,16,q=>q&&n(q.bc)!=null?{vHi:n(q.vHi),vLo:n(q.vLo),bc:n(q.bc)}:null),
+    air:{temp:n(air.temp),pres:n(air.pres),rh:n(air.rh),alt:n(air.alt),src:t(air.src,60)},
+    wind:{speed:n(wd.speed),dir:n(wd.dir),source:t(wd.source,20),stations:arr(wd.stations,32,q=>q&&n(q.x)!=null?{name:t(q.name,40),x:n(q.x),s:n(q.s),dir:n(q.dir)}:null)},
+    cant:n(o.cant),dists:arr(o.dists,16,n),
+    rifle:{name:t(r.name),cal:t(r.cal,12),mv:n(r.mv),zero:n(r.zero),sight:n(r.sight),twist:n(r.twist),scope:t(r.scope)}};
+}
+const uSnapsOk=v=>Array.isArray(v)&&v.length<=U_SNAP_MAX&&v.every(x=>x&&JSON.stringify(uSnapClean(x))===JSON.stringify(x));
+function uSessionAir(){   // the air the solver flies now (station pressure)
+  const cw=S.curWxId===ZERO_WX?(getRifle()?zeroWx():null):getWx(S.curWxId);
+  return{temp:S.ct??cw?.temp,pres:S.cp??(S.curWxId===ZERO_WX?cw?.pres:wxPres(cw)),rh:S.crh??cw?.rh,alt:cw&&typeof cw.alt==='number'?cw.alt:null,src:S.curWxId===ZERO_WX?ZERO_WX_LABEL:cw?cw.name:'session'};
+}
+function uSnapAdd(p,o){
+  const r=getRifle(),sc=rifleScope(r),c=APP.chronoStr&&Array.isArray(APP.chronoStr.shots)?APP.chronoStr:null;
+  let stations=[];try{const st=stnState(S.dist_m);if(st&&st.live)stations=st.live.map(q=>({name:(q.t&&(q.t.nick||q.t.unit))||'',x:q.x,s:q.s,dir:q.rel}));}catch(e){}
+  const cnt=uById('home-cant');
+  const snap=uSnapClean({at:new Date().toISOString(),method:o.method,drag:o.drag,bc:o.bc,bcBefore:o.bcBefore,unc:o.unc,mv:o.mv,
+    shots:c?{v:chKept(c).map(v=>Math.round(v*10)/10),src:'chronograph'}:null,points:o.points,rows:o.rows,bands:o.bands,
+    air:o.air||uSessionAir(),wind:{speed:S.wind.speed,dir:S.wind.dir,source:S.wind.source,stations},
+    cant:cnt?(+cnt.value||0):0,dists:o.dists,
+    rifle:r?{name:r.name,cal:r.cal,mv:r.mv,zero:r.zero,sight:S.sight_mm??r.sight,twist:r.twist,scope:sc?sc.name:''}:{}});
+  p.trueSnaps=[snap,...(Array.isArray(p.trueSnaps)?p.trueSnaps:[])].slice(0,U_SNAP_MAX);
+}
+function uSnapSheet(p,i){
+  const x=(p.trueSnaps||[])[i];if(!x)return;
+  openSheet('<h3>Truing session</h3>');
+  const box=uById('sbox');box.classList.add('u-sh');
+  const sec=(h,rows)=>{rows=rows.filter(r=>r&&r[1]!=null&&r[1]!=='');if(!rows.length)return;box.appendChild(uEl('div','u-h',h));const l=uEl('div','u-kv');rows.forEach(([k,v])=>{l.append(uEl('span',null,k),uEl('b',null,String(v)));});box.appendChild(l);};
+  const d=x.at?new Date(x.at):null,when=d&&!isNaN(d)?d.toISOString().slice(0,16).replace('T',' '):'—';
+  box.appendChild(uEl('div','u-note',p.name+' · '+when+(i===0&&p.bcTrued?' · the BC in use':' · earlier truing')));
+  sec('Result',[['Method',U_METHOD[x.method]],['BC '+x.drag.toUpperCase(),x.bc!=null?fx(x.bc,4)+' lb/in²':null],['Before',x.bcBefore!=null?fx(x.bcBefore,4):'no BC'],
+    ['Uncertainty',x.unc!=null?'± '+fx(x.unc,4):null],...(x.bands||[]).map((b,k)=>['Band '+(k+1),un('vel',b.vHi)+' → '+ut('vel',b.vLo)+' · '+fx(b.bc,4)])]);
+  const st=x.shots&&x.shots.v.length?chStats(x.shots.v):null;
+  sec('Shot string',[['MV used',x.mv!=null?ut('vel',x.mv):null],['Shots',st?st.n+' · mean '+ut('vel',st.mean)+' · SD '+(st.sd!=null?un('vel',st.sd):'—')+' · ES '+un('vel',st.es):'none recorded'],
+    ['Velocities',st?x.shots.v.map(v=>un('vel',v)).join('  '):null]]);
+  sec('Measured',[...(x.points||[]).map(q=>[ut('range',q.d),ut('vel',q.v)]),...(x.rows||[]).map(q=>[ut('range',q.d)+(q.a?' · '+q.a+'°':''),'dial '+fx(q.dial,2)+' '+(q.unit||'')+(q.off?' · offset '+q.off:'')])]);
+  sec('Air',[['Temperature',x.air.temp!=null?ut('temp',x.air.temp):null],['Pressure',x.air.pres!=null?ut('pres',x.air.pres)+' station':null],['Humidity',x.air.rh!=null?fx(x.air.rh,0)+' %':null],['Altitude',x.air.alt!=null?fx(x.air.alt,0)+' m':null],['From',x.air.src]]);
+  sec('Wind',[['Wind',x.wind.speed!=null?ut('wind',x.wind.speed)+' · from '+uClock(x.wind.dir||0)+' ('+fx(x.wind.dir||0,0)+'°)':null],['Source',x.wind.source],
+    ...(x.wind.stations||[]).map(q=>[(q.name||'Station')+' · '+ut('range',q.x),ut('wind',q.s)+' · '+uClock(q.dir||0)])]);
+  sec('Rifle',[['Rifle',x.rifle.name],['Calibre',x.rifle.cal],['Scope',x.rifle.scope],['Zero',x.rifle.zero!=null?ut('zrange',x.rifle.zero):null],['Sight height',x.rifle.sight!=null?fx(x.rifle.sight,0)+' mm':null],
+    ['Twist',x.rifle.twist?'1:'+fx(x.rifle.twist/25.4,1)+'″':null],['Cant',x.cant!=null?fx(x.cant,1)+'°':null],['Target distance',x.dists&&x.dists.length?x.dists.map(v=>ut('range',v)).join(' · '):null]]);
+  box.appendChild(uBtn('u-cta','Close',closeSheet));
+}
+function uSnapList(p){
+  const sn=Array.isArray(p&&p.trueSnaps)?p.trueSnaps:[];if(!sn.length)return null;
+  const l=uEl('div','u-list plain');
+  sn.forEach((x,i)=>{const b=uBtn('','',()=>uSnapSheet(p,i));const c=uEl('span'),d=(x.at||'').slice(0,10);
+    c.append(uEl('span','u-t',(i===0&&p.bcTrued?'BC confirmed ':'Trued ')+x.drag.toUpperCase()+' '+(x.bc!=null?fx(x.bc,3):'—')),uEl('span','u-s',d+' · '+U_METHOD[x.method].replace(/ \(.*/,'')+(x.dists&&x.dists.length?' · '+x.dists.map(v=>ut('range',v)).join(' + '):'')));
+    b.append(c,uEl('span','u-go','›'));l.appendChild(b);});
+  return l;
+}
+
+/* ── r2: built-in air for testing — global worst case, and the local average for this month ── */
+const U_WX_WORST='wx-sen-worst',U_WX_LOCAL='wx-sen-local';
+const U_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function uWxPut(id,o){
+  let w=DB.weathers.find(x=>x.id===id);
+  if(!w){w={id,fav:false};DB.weathers.push(w);}
+  Object.assign(w,o);saveDB();refreshSelects();Bus.setWx('cur',id);Bus.notify();return w;
+}
+function uWxPresets(){
+  const box=uById('sbox');if(!box)return;box.classList.add('u-sh');
+  box.appendChild(uEl('div','u-h','Built in · for testing'));
+  const l=uEl('div','u-list plain');
+  const same=DB.weathers.find(x=>x.id!==U_WX_WORST&&x.temp===-5&&x.pres===1013&&x.presType==='sea'&&x.rh===80&&(x.alt||0)===0);
+  const wb=uBtn('','',()=>{if(same){Bus.setWx('cur',same.id);Bus.notify();closeSheet();return;}uWxPut(U_WX_WORST,{name:'Worst case (−5 °C · 1013 hPa · 80 %)',temp:-5,pres:1013,presType:'sea',alt:0,rh:80,
+    notes:'Built in: the stability worst case used for barrel specs — −5 °C, 1013 hPa at sea level, 80 % RH.'});closeSheet();});
+  const c1=uEl('span');c1.append(uEl('span','u-t','Worst case'),uEl('span','u-s','−5 °C · 1013 hPa sea level · 80 % RH — dense, cold air'));wb.append(c1,uEl('span','u-go','›'));
+  const m=U_MON[new Date().getMonth()],lw=DB.weathers.find(x=>x.id===U_WX_LOCAL);
+  const lb=uBtn('','',()=>uLocalAvg());lb.id='u-wx-local';
+  const c2=uEl('span');c2.append(uEl('span','u-t','Local average · '+m),uEl('span','u-s',lw?lw.name.replace(/^Local average · \w+ · /,'')+' · tap to refresh':'your GPS + 10 years of '+m+' (Open-Meteo) · needs internet once'));
+  lb.append(c2,uEl('span','u-go','⊙'));
+  l.append(wb,lb);
+  if(lw){const ub=uBtn('','',()=>{Bus.setWx('cur',U_WX_LOCAL);Bus.notify();closeSheet();});const c3=uEl('span');c3.append(uEl('span','u-t','Use the saved local average'),uEl('span','u-s',ut('temp',lw.temp)+' · '+ut('pres',lw.pres)+' QNH · '+fx(lw.rh,0)+' % · '+fx(lw.alt,0)+' m'));ub.append(c3,uEl('span','u-go','›'));l.appendChild(ub);}
+  box.appendChild(l);
+  const place=uEl('div','u-place');place.id='u-wx-place';place.hidden=true;
+  const pi=uEl('input');pi.type='text';pi.placeholder='Town or place';pi.setAttribute('aria-label','Place for the local average');
+  place.append(pi,uBtn('u-use','Find',()=>{const q=pi.value.trim();if(q)uLocalAvg(q);}));
+  box.append(place,uEl('div','u-note u-wx-msg'));box.lastChild.id='u-wx-msg';
+}
+function uWxMsg(t){const m=uById('u-wx-msg');if(m)m.textContent=t||'';}
+async function uFetchJson(url){const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+/* Open-Meteo historical archive (ERA5): daily means for the same calendar month over the last 10 complete years.
+   Pressure is the sea-level (MSL) mean, stored as QNH with the altitude, so the app converts it to station pressure
+   with the ICAO atmosphere like any QNH (§3–6). Altitude: the archive's 90 m terrain model (height above sea level). The phone's
+   GPS altitude is not used — it is height above the ellipsoid, ~45 m off in Slovenia (≈ 5 hPa). */
+function uMonthMean(d,mon){
+  const t=d&&d.daily;if(!t||!Array.isArray(t.time))return null;
+  const k=['temperature_2m_mean','relative_humidity_2m_mean','pressure_msl_mean'],acc=k.map(()=>[0,0]);
+  t.time.forEach((day,i)=>{if(+String(day).slice(5,7)!==mon+1)return;k.forEach((key,j)=>{const v=t[key]&&t[key][i];if(typeof v==='number'&&isFinite(v)){acc[j][0]+=v;acc[j][1]++;}});});
+  if(acc.some(a=>a[1]<20))return null;
+  return{temp:acc[0][0]/acc[0][1],rh:acc[1][0]/acc[1][1],qnh:acc[2][0]/acc[2][1],days:acc[0][1]};
+}
+async function uLocalAvg(query){
+  const mon=new Date().getMonth(),Y=new Date().getFullYear();
+  let lat,lon,alt=null,name='',altSrc='';
+  try{
+    if(query){
+      uWxMsg('Looking up “'+query+'”…');
+      const g=await uFetchJson('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(query));
+      const r=g&&g.results&&g.results[0];if(!r){uWxMsg('No place called “'+query+'” found.');return;}
+      lat=r.latitude;lon=r.longitude;if(typeof r.elevation==='number'){alt=r.elevation;altSrc='place';}name=r.name+(r.country_code?' ('+r.country_code+')':'');
+    }else{
+      if(!navigator.geolocation){uWxMsg('No GPS here — type a place.');const p=uById('u-wx-place');if(p)p.hidden=false;return;}
+      uWxMsg('Finding you…');
+      const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:15000,maximumAge:600000}));
+      lat=pos.coords.latitude;lon=pos.coords.longitude;
+      name=fx(lat,2)+', '+fx(lon,2);
+    }
+    uWxMsg('Fetching 10 years of '+U_MON[mon]+'…');
+    const d=await uFetchJson('https://archive-api.open-meteo.com/v1/archive?latitude='+lat.toFixed(4)+'&longitude='+lon.toFixed(4)+
+      '&start_date='+(Y-10)+'-01-01&end_date='+(Y-1)+'-12-31&daily=temperature_2m_mean,relative_humidity_2m_mean,pressure_msl_mean&timezone=auto');
+    const mm=uMonthMean(d,mon);
+    if(!mm){uWxMsg('The archive returned no usable '+U_MON[mon]+' data for this place.');return;}
+    if(typeof d.elevation==='number'&&isFinite(d.elevation)){alt=d.elevation;altSrc='terrain model, above sea level';}
+    if(alt==null){uWxMsg('No altitude for this place — cannot turn sea-level pressure into station pressure.');return;}
+    const w=uWxPut(U_WX_LOCAL,{name:'Local average · '+U_MON[mon]+' · '+name,temp:Math.round(mm.temp*10)/10,pres:Math.round(mm.qnh*10)/10,presType:'sea',alt:Math.round(alt),rh:Math.round(mm.rh),
+      notes:'Built in: Open-Meteo archive (ERA5) daily means, '+U_MON[mon]+' '+(Y-10)+'–'+(Y-1)+' ('+mm.days+' days) at '+lat.toFixed(3)+', '+lon.toFixed(3)+' · sea-level pressure · altitude '+Math.round(alt)+' m ('+altSrc+')'});
+    uWxMsg('');closeSheet();
+    return w;
+  }catch(e){
+    const denied=e&&e.code===1;
+    uWxMsg(denied?'Location is off for this app — type a place instead.':'Could not get the average ('+(e&&e.message||'offline')+'). Needs internet once.');
+    if(!query){const p=uById('u-wx-place');if(p)p.hidden=false;}
+  }
+}
+
+/* ── r2: Shoot's top line — three chips instead of the long session bar ── */
+function uChipsMode(p){const box=uById('home-chips'),on=(p||curPage())==='home'&&box&&!box.classList.contains('mod-off');document.documentElement.classList.toggle('u-chips-on',!!on);document.documentElement.classList.toggle('u-basic',!APP.advMode);}
+function uChips(){
+  const box=uById('home-chips');if(!box)return;uChipsMode();
+  const r=getRifle(),p=getProj(),air=uSessionAir();
+  const chip=(lbl,val,sub,fn,badge)=>{const b=uBtn('u-sc','',fn);b.append(uEl('span','u-lbl',lbl),uEl('span','u-scv',val||'— choose —'));if(sub)b.appendChild(uEl('span','u-scs',sub));if(badge)b.appendChild(badge);return b;};
+  box.replaceChildren(
+    chip('Rifle',r&&r.name,S.mv!=null?ut('vel',S.mv):null,()=>pickSheet('rifle')),
+    chip('Ammo',p&&p.name,null,()=>pickSheet('proj'),p?uBcBadge(p):null),
+    chip('Air',S.curWxId?(air.temp!=null?ut('temp',air.temp):'—'):null,S.curWxId&&air.pres!=null?ut('pres',air.pres)+' · '+fx(air.rh??0,0)+' %':null,()=>pickSheet('wx')));
+}
+
 /* ── wiring into the existing shell ── */
-function uRender(){try{uHero();uWindView();uRange();uWindChip();if(curPage()==='reticle')uRet();}catch(e){console.error('skin10',e);}}
+function uRender(){try{uChips();uHero();uWindView();uRange();uWindChip();if(curPage()==='reticle')uRet();}catch(e){console.error('skin10',e);}}
 function uInit(){
   Object.assign(PAGE_NAMES,{home:'Shoot',dope:'Plan',gear:'Gear',reticle:'Reticle',skins:'Skins'});
   const hb=uById('home-hero');if(hb&&!hb._g){hb._g=true;}
@@ -8256,16 +8464,16 @@ function driveSave(files){
   if(files.every(f=>driveEnqueue(...f)))driveTapSend();else driveRender();
 }
 function driveBackupNow(){
-  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r1-redesign'};
+  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r2-redesign'};
   driveSave([['backups','SEN backup '+driveStamp()+'.json','application/json',JSON.stringify(d,null,1),'backup']]);
 }
 function driveSaveProfile(t,id){
   const b=shareBundle(t,id),type=SHARE_TYPES[t],rec=b&&DB[type].find(x=>x.id===id);if(!b)return;
-  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r1-redesign'},null,1)]]);
+  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r2-redesign'},null,1)]]);
 }
 function driveSaveDope(){
   const c=getCard();if(!c)return;
-  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r1-redesign'},null,1)]];
+  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r2-redesign'},null,1)]];
   const h=dopePrintHTML(c);   // null when the card can't be computed — the JSON still goes
   if(h)f.push(['dope','Dope — '+(c.name||'card')+' (print)','text/html','<!doctype html><meta charset="utf-8"><title>'+esc(c.name||'Dope')+'</title>'+h.replace(/<table>/g,'<table border="1" cellpadding="4" style="border-collapse:collapse">'),'',DRIVE_DOC]);   // → Google Doc
   driveSave(f);
@@ -8277,7 +8485,7 @@ function driveSaveShots(){
   const csv='shot,velocity_ms,velocity_fps,kept,running_sd_ms,time\n'+c.shots.map((v,i)=>[i+1,v.toFixed(2),(v/0.3048).toFixed(1),c.off.includes(i)?'no':'yes',run[i].sd==null?'':run[i].sd.toFixed(2),c.times[i]?new Date(c.times[i]).toISOString():''].join(',')).join('\n')+
     '\n\nkept_n,mean_ms,es_ms,sd_ms\n'+[st.n,st.mean.toFixed(2),st.es.toFixed(2),st.sd==null?'':st.sd.toFixed(2)].join(',')+'\n'+(notes?'\nnotes\n'+q(notes)+'\n':'');
   driveSave([['shots',nm,'text/csv',csv,'',DRIVE_SHEET],   // → Google Sheet
-    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r1-redesign',saved:new Date().toISOString()},null,1)]]);
+    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r2-redesign',saved:new Date().toISOString()},null,1)]]);
 }
 function driveWindRows(){
   const now=Date.now(),win=wavgWin();
@@ -8289,7 +8497,7 @@ function driveSaveWind(){
   const rows=driveWindRows();if(!rows.length||rows.every(r=>!r.readings)){alert('No wind readings to save — connect a Calypso first.');return;}
   const t=new Date().toISOString(),keys=Object.keys(rows[0]);
   driveSave([['wind','Wind '+driveStamp(),'text/csv','time,'+keys.join(',')+'\n'+rows.map(r=>[t,...keys.map(k=>r[k]==null?'':String(r[k]).replace(/,/g,' '))].join(',')).join('\n')+'\n','',DRIVE_SHEET],   // → Google Sheet
-    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r1-redesign'},null,1)]]);
+    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r2-redesign'},null,1)]]);
 }
 // Restore: JSON files in Backups, Profiles and Dope cards, newest first → the normal import.
 async function driveRestoreList(){

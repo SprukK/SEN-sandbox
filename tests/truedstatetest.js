@@ -128,7 +128,7 @@ console.log('=== TRUED STATE TEST: '+FILE+' ===');
  const base={rifles:{id:'r6',name:'R6',twist:508,sight:44,mv:255,zero:50},weathers:{id:'w6',name:'W6',temp:20,pres:975,rh:65,alt:298},scopes:{id:'s6',name:'S6',click:0.1,elev:26,wind:16},
    projectiles:{id:'p6',name:'P6',type:'slug',diam:6.35,mass:60,bcg7:0.12,bcg1:0.24},reticles:{id:'t6',name:'T6',fp:'FFP',dotMrad:0.1,hashes:[1,2]},
    dopeCards:{id:'c6',name:'C6',mv:255,zero:50,stages:[{id:'st6',name:'S',dists:[{id:'d6',range:100,angle:0,wind:0,wdir:90}]}]}};
- const cases=[['rifles',{zPres:0},/zPres 0 outside \(0, 1100\]/],['rifles',{twist:0.001},null],['rifles',{mv:999},/mv 999 outside/],['rifles',{zPresType:'moon'},/zPresType "moon" is not one of sea \/ station/],
+ const cases=[['rifles',{zPres:0},/zPres 0 outside \(0, 1100\]/],['rifles',{twist:0.001},null],['rifles',{mv:1999},/mv 1999 outside/]   /* r1: firearm MV limit 1500 */,['rifles',{zPresType:'moon'},/zPresType "moon" is not one of sea \/ station/],
    ['weathers',{rh:900},/rh 900 outside \[0, 100\]/],['weathers',{temp:-90},/temp -90 outside/],['scopes',{click:1e-9},null],['scopes',{click:9},/click 9 outside/],['scopes',{adjUnit:'furlong'},/adjUnit/],
    ['projectiles',{type:'banana'},/type "banana" is not one of slug \/ pellet/],['projectiles',{bcg7:3},/bcg7 3 outside \[0, 2\]/],['reticles',{fp:'XYZ'},/fp "XYZ"/],['reticles',{hashes:[1,200]},/reticle marks outside 0–100 mrad/],
    ['dopeCards',{stages:[{id:'st7',name:'S',dists:[{id:'d7',range:0,angle:0,wind:0,wdir:90}]}]},/target distance 0 outside/],['dopeCards',{stages:[{id:'st8',name:'S',dists:[{id:'d8',range:100,angle:120,wind:0,wdir:90}]}]},/target angle 120/]];

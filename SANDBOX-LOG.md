@@ -5,6 +5,29 @@ Versions: `V{Main base}-r{n}`. Deploy set per release: `RTI-SEN-Ballistic-Calcul
 
 ---
 
+## V2.18.1-r2-redesign — first-run setup, No BC / BC confirmed, truing snapshots, built-in air, offline fonts
+
+**Owner request (2026-12-04).** Wizard: zero distance also typed by hand; ammo usable without a BC but tagged "No BC"; a BC trued in the app is tagged "BC confirmed" and keeps a snapshot of the truing session; no weather step (weather changes — only a global worst case and a true local average are useful presets). Plus the r2 items from the layout review (1–5).
+
+**Change.**
+- **Wizard (2 steps):** zero distance 25 / 50 / 100 / 200 m or any other (typed, range unit, 1–2000 m). Own ammo: BC optional — without one it is saved tagged **No BC**. The weather step is gone; Done uses the rifle's zero air until Air is picked on Shoot.
+- **No BC:** tag everywhere (Shoot chip, Gear, pickers, wizard). Shoot says "No BC — add it to get dope" with *Add the BC* and *True it*; the trajectory stays blocked as before (§10A unchanged). The picker's BC row has *Use without BC*.
+- **BC confirmed + truing snapshot:** applying a truing result (True my BC: downrange velocity, velocity bands; impacts) tags the ammo **BC confirmed** and stores `trueSnaps` on the projectile (newest first, ≤ 20): method, drag, BC before → after, uncertainty, MV, the chrono shot string (kept shots), measured points / dial rows / bands, air (temperature, station pressure, RH, altitude, source), wind (speed, direction, source, every station), rifle cant, target distance(s), rifle (name, calibre, MV, zero, sight height, twist, scope). Gear → *BC history* lists them; a tap opens the whole session. A typed BC ends "confirmed" (as before) but keeps the history. Export / import: `trueSnaps` passes the whitelist only as already-clean records (unknown keys, wrong types, > 20 → refused).
+- **Built-in air** (weather picker → *Built in · for testing*): **Worst case** −5 °C · 1013 hPa sea level · 80 % RH (reuses the library's "Global Worst-Case" when it matches). **Local average · <month>**: GPS (or a typed place) → Open-Meteo archive (ERA5) daily means for the same calendar month over the last 10 complete years → temperature, RH, sea-level pressure stored as QNH with the terrain altitude, so the app converts it to station pressure (ICAO) like any QNH. The phone's GPS altitude is not used (height above the ellipsoid, ~45 m off here ≈ 5 hPa). Needs internet once; saved as a weather profile.
+- **Fonts ship with the app** (`fonts/`, 6 WOFF2, ~365 kB, OFL-1.1, precached by `sw.js`) — no Google Fonts; the big numbers keep their width offline.
+- **Shoot top line:** three chips Rifle · Ammo · Air replace the long session bar on Shoot (the bar stays on the other pages). r1 Ultimate layouts are switched once (`ultR2`). The layout switcher shows only in Advanced mode.
+- **Fixes:** the floating pane button no longer covers the Reticle steps (inner screen); the empty Shoot screen no longer says "Trajectory tab"; simpler logo mark in the header (curve + dot), full logo stays the app icon.
+
+**Data rules.** Snapshot values are canonical SI as the solver used them; BC lb/in² (§9H). No physics change.
+
+**Tests.** `skin10test.js` 40 → 55 (zero "other", No-BC ammo, 2-step wizard, chips, snapshot through `tdApply` / `tuApply` with shot string · wind · air · cant · distances, history kept after a typed BC, whitelist, worst case, local average with a simulated GPS + archive). `homelayouttest` 25 modules, `swtest` 11 core files, `truedstatetest` MV-limit case 999 → 1999 (the r1 MV limit; this case also failed in r1 and was missed).
+
+**Verify.** Every suite in `tests/README.md` green except `bcmigtest.js` 10/1 (pre-existing on Main V2.18.1). Chromium 412 / 780 / 1440 px: no sideways scroll, no console errors. The Open-Meteo call itself could not be reached from the build machine — tested with a simulated response; first real use on the phone is the live check.
+
+**Files.** `index.html`, `RTI-SEN-Ballistic-Calculator-V2.18.1-r2-redesign.html`, `sw.js` (CACHE `sen-sandbox-v2.18.1-r2-redesign`, + fonts), `fonts/*`, `THIRD-PARTY-NOTICES.md`, `tests/*`, this file, `README.md`.
+
+---
+
 ## V2.18.1-r1-redesign — Skin 10 "Ultimate" as the default look
 
 **Owner request (2026-12-03).** Copy current Main into the sandbox, build the proposed changes with Skin 10 as the new default skin (no other skins yet), remake the logo in the Skin 10 style, publish.

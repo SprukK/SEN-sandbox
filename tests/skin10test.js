@@ -1,4 +1,5 @@
 // Skin 10 "Ultimate" (sandbox V2.18.1-r1): the redesign layer on top of the unchanged solver.
+// r2: + zero "other", ammo without BC (tag "No BC"), 2-step wizard, chips, truing snapshots + "BC confirmed", built-in air (worst case, local average).
 // Checks: Ultimate is seeded once as the in-use layout; the big answer equals the solver's own numbers (mil and
 // clicks, wind side); the range keypad and the range tape set the session distance through the same path as Home;
 // the clock-face wind sheet sets speed and direction; the lane draws one streak direction per wind; the Reticle
@@ -30,8 +31,8 @@ const btn=(root,re)=>[...(typeof root==='string'?$(root):root).querySelectorAll(
 // 1. Ultimate layout
 chk('Ultimate seeded first and in use (once)',J("APP.layouts.filter(l=>l.tpl==='ultimate').length")===1&&J('activeLayout().name')==='Ultimate'&&J('APP.layouts[0].tpl')==='ultimate');
 const vis=[...$('page-home').children].filter(e=>e.id&&!e.classList.contains('mod-off')&&!['home-layout-bar','home-setup'].includes(e.id)).map(e=>e.id).join();
-chk('Shoot shows summary · answer · range · wind · lane · devices',vis==='home-summary,home-hero,home-range,home-windchip,home-windview,home-devices',vis);
-chk('no rifle yet: the answer says what to choose',/Choose a rifle|Select rifle/.test(T('home-hero')),T('home-hero'));
+chk('Shoot shows chips · answer · range · wind · lane · devices',vis==='home-chips,home-hero,home-range,home-windchip,home-windview,home-devices',vis);
+chk('no rifle yet: the answer says what to choose, never the old "Trajectory tab"',/Choose a rifle/.test(T('home-hero'))&&!/Trajectory tab/.test(T('home-hero')),T('home-hero'));
 
 // 2. The answer is the solver's answer
 w.eval(`Bus.setRifle(DB.rifles.find(x=>/\\.25/.test(x.name)).id);Bus.setProj(DB.projectiles.find(p=>/^Altaros ATP Queen/.test(p.name)).id);Bus.setWx('cur',DB.weathers[0].id);Bus.setWx('zero',DB.weathers[0].id);S.dist_m=85;Bus.setWind(3,90,'manual');Bus.notify();gotoPage('home')`);await wait(60);
@@ -89,17 +90,23 @@ click(btn('u-set-seg',/Advanced/));chk('Settings Advanced: the rest (Calculation
 
 // 7. First-run wizard
 const nR=J('DB.rifles.length'),nS=J('DB.scopes.length');
-w.eval('uWizOpen()');chk('wizard opens on step 1',!$('u-wiz').hidden&&/Step 1 of 3/.test(T('u-wiz')));
+w.eval('uWizOpen()');chk('wizard opens on step 1',!$('u-wiz').hidden&&/Step 1 of 2/.test(T('u-wiz')));
 click(btn('u-wiz',/^\.308$/));
 chk('.308 → firearm defaults (MV 800 m/s, zero 100 m)',w.eval('uWiz.mv')===800&&w.eval('uWiz.zero')===100);
-click(btn('u-wiz',/^⅛ MOA$/));click(btn('u-wiz',/Next · Ammo/));await wait(20);
+click(btn('u-wiz',/^⅛ MOA$/));
+{const zi=w.document.querySelector('#u-wiz .u-zin input');zi.value='300';zi.dispatchEvent(new w.Event('change'));}
+chk('r2: zero distance "other" field → 300 m',w.eval('uWiz.zero')===300&&w.document.querySelector('#u-wiz .u-zin').classList.contains('on'));
+click(btn('u-wiz',/Next · Ammo/));await wait(20);
 const r=J('getRifle()');
-chk('…rifle made and in use: .308, 800 m/s, ⅛ MOA scope, twist noted as assumed',J('DB.rifles.length')===nR+1&&r.cal==='.308'&&r.mv===800&&/assumed/.test(r.notes)&&J('rifleScope(getRifle()).click')===0.125&&J('rifleScope(getRifle()).adjUnit')==='moa',JSON.stringify([r.cal,r.mv,r.notes,J('rifleScope(getRifle())')]));
+chk('…rifle made and in use: .308, 800 m/s, zero 300 m, ⅛ MOA scope, twist noted as assumed',J('DB.rifles.length')===nR+1&&r.zero===300&&r.cal==='.308'&&r.mv===800&&/assumed/.test(r.notes)&&J('rifleScope(getRifle()).click')===0.125&&J('rifleScope(getRifle()).adjUnit')==='moa',JSON.stringify([r.cal,r.mv,r.notes,J('rifleScope(getRifle())')]));
 chk('…a scope was added only if none matched',J('DB.scopes.length')<=nS+1);
-chk('step 2: ammo for .308',/Step 2 of 3/.test(T('u-wiz'))&&/Your ammo/.test(T('u-wiz')));
+chk('step 2: ammo for .308',/Step 2 of 2/.test(T('u-wiz'))&&/Your ammo/.test(T('u-wiz')));
 click(btn('u-wiz',/Add and use it/));await wait(20);
-chk('…own ammo added (maker BC, not trued) and in use',/My \.308/.test(J('getProj().name'))&&J('getProj().bcg7')===0.3&&/not trued/.test(J('getProj().notes')));
-click(btn('u-wiz',/Next · Weather/));chk('step 3: weather',/Weather now/.test(T('u-wiz')));
+chk('r2: own ammo without a BC is allowed and tagged "No BC"',/My \.308/.test(J('getProj().name'))&&J('getProj().bcg7')===0&&[...w.document.querySelectorAll('#u-wiz .u-badge.need')].some(b=>b.textContent==='No BC'));
+{const bi=w.document.querySelector('#u-wiz .u-bcin');bi.value='0,3';}
+click(btn('u-wiz',/Add and use it/));await wait(20);
+chk('…own ammo with the maker BC "0,3" (not trued) and in use',J('getProj().bcg7')===0.3&&/not trued/.test(J('getProj().notes')));
+chk('r2: no weather step — Step 2 of 2 ends with Done',/Step 2 of 2/.test(T('u-wiz'))&&!!btn('u-wiz',/Done — shoot/)&&!/Weather now/.test(T('u-wiz')));
 click(btn('u-wiz',/Done — shoot/));await wait(30);
 chk('Done → wizard closed, Shoot page, answer shown',$('u-wiz').hidden&&w.eval('curPage()')==='home'&&$('home-hero').querySelectorAll('.u-big').length===2);
 w.eval(`homeInput('dist',2000);Bus.notify()`);await wait(40);
@@ -114,8 +121,48 @@ chk('typed "0,243" → G7 0.243 saved, solving again',J("DB.projectiles.find(p=>
 w.eval(`getRifle().name='<img src=x id=pwn3>';gotoPage('gear')`);await wait(10);
 chk('Gear: names are text, never HTML',!$('pwn3')&&/<img/.test(T('gear-body')));
 
+// 10. r2: No BC on Shoot, chips, truing snapshot, built-in air
+w.eval(`Bus.setProj(DB.projectiles.find(p=>p.bcg7===0&&p.cal==='.308'&&/My/.test(p.name)).id);Bus.notify();gotoPage('home')`);await wait(30);
+chk('r2: No BC on Shoot — "No BC — add it to get dope" + Add the BC',/No BC — add it to get dope/.test(T('home-hero'))&&!!btn('home-hero',/Add the BC/),T('home-hero').slice(0,80));
+chk('r2: chips Rifle · Ammo · Air, ammo tagged No BC; session bar hidden on Shoot',$('home-chips').querySelectorAll('.u-sc').length===3&&/No BC/.test(T('home-chips'))&&w.document.documentElement.classList.contains('u-chips-on'));
+w.eval(`gotoPage('gear')`);chk('…session bar back on other pages',!w.document.documentElement.classList.contains('u-chips-on'));
+w.eval(`Bus.setRifle(DB.rifles.find(x=>/\.25/.test(x.name)).id);const q=DB.projectiles.find(p=>/^Altaros ATP Queen/.test(p.name));Bus.setProj(q.id);Bus.setWx('cur',DB.weathers[0].id);
+  APP.chronoStr={shots:[280.1,281.4,279.8,280.6,300],off:[4]};S.dist_m=85;Bus.setWind(2,60,'manual');document.getElementById('home-cant').value='1.5';Bus.notify();`);
+const before=J("getProj().bcg7");
+// impacts truing through the app's own page: one row at 85 m
+w.eval(`gotoPage('truing')`);await wait(20);
+const tdOk=w.eval(`(()=>{try{tdLast={pid:getProj().id,drag:'g7',bc:0.121,ds:[50,85],band:0.004,mv:S.mv,rows:[{d:50,a:0,dial:0.4,unit:'mil',off:0},{d:85,a:0,dial:2.1,unit:'mil',off:0}]};tdApply();return true;}catch(e){return e.message}})()`);
+const sn=J('getProj().trueSnaps');
+chk('r2: confirming a truing stores a snapshot on the projectile',tdOk===true&&Array.isArray(sn)&&sn.length===1&&sn[0].method==='drops'&&sn[0].bc===0.121&&sn[0].bcBefore===before,String(tdOk));
+chk('…with the shot string (kept shots only), wind, air, cant, distances, rifle',sn&&sn[0].shots.v.join()==='280.1,281.4,279.8,280.6'&&sn[0].wind.speed===2&&sn[0].wind.dir===60&&sn[0].air.temp!=null&&sn[0].air.pres>0&&sn[0].cant===1.5&&sn[0].dists.join()==='50,85'&&/\.25/.test(sn[0].rifle.name)&&sn[0].rows.length===2);
+chk('…and the ammo is tagged "BC confirmed"',/^BC confirmed/.test(w.eval('uBcBadge(getProj()).textContent')));
+w.eval(`gotoPage('gear')`);chk('Gear: BC history lists it; tapping opens the session',/BC history/.test(T('gear-body'))&&(()=>{click(btn('gear-body',/BC confirmed G7 0,121|BC confirmed G7 0.121/));return /Truing session/.test(T('sbox'))&&/Shot string/.test(T('sbox'))&&/Cant/.test(T('sbox'));})());
+w.eval('closeSheet()');
+// velocity truing adds a second snapshot (newest first)
+w.eval(`tuLastResult={mode:'single',drag:'g7',bc:0.1255,pid:getProj().id,pts:[{d:23,v:272.4}],mv:280.3,air:{temp:12,pres:965,rh:70,src:'True my BC page (station pressure)'}};tuApply();`);
+const sn2=J('getProj().trueSnaps');
+chk('r2: a velocity truing adds a second snapshot, newest first',sn2.length===2&&sn2[0].method==='single'&&sn2[0].points[0].v===272.4&&sn2[0].air.pres===965&&sn2[1].method==='drops');
+// typing over a confirmed BC ends "confirmed" but keeps the history
+w.eval(`(()=>{const p=getProj();openProjForm(p.id);document.getElementById('pf-bcg7').value='0.13';saveProj(p.id);})()`);await wait(20);
+chk('typed BC → no longer "BC confirmed", history kept',!J('getProj().bcTrued')&&J('getProj().trueSnaps.length')===2&&!/confirmed/.test(w.eval('uBcBadge(getProj()).textContent')));
+// export → import keeps clean snapshots, refuses tampered ones
+chk('import: clean snapshots pass the whitelist, tampered ones do not',w.eval(`uSnapsOk(getProj().trueSnaps)`)===true&&w.eval(`uSnapsOk([{...getProj().trueSnaps[0],evil:'<img>'}])`)===false&&w.eval(`uSnapsOk(new Array(21).fill(getProj().trueSnaps[0]))`)===false);
+// built-in air
+const nW=J('DB.weathers.length');
+w.eval(`pickSheet('wx')`);click(btn('sbox',/Worst case/));await wait(20);
+const cw=J('getWx(S.curWxId)');
+chk('r2: Worst case → −5 °C · 1013 hPa sea level · 80 % (reuses the library entry when it matches)',cw.temp===-5&&cw.pres===1013&&cw.presType==='sea'&&cw.rh===80&&J('DB.weathers.length')<=nW+1);
+// local average with a simulated GPS + archive
+w.eval(`navigator.geolocation={getCurrentPosition:ok=>ok({coords:{latitude:46.24,longitude:14.42,altitude:999}})};
+  window.fetch=async u=>{window.lastUrl=u;const t=[],a=[],b=[],c=[];for(let y=2016;y<=2025;y++)for(let m=1;m<=12;m++)for(let d=1;d<=28;d++){t.push(y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'));a.push(m===new Date().getMonth()+1?1.5:20);b.push(m===new Date().getMonth()+1?85:60);c.push(m===new Date().getMonth()+1?1020:1012);}
+    return {ok:true,json:async()=>({elevation:412,daily:{time:t,temperature_2m_mean:a,relative_humidity_2m_mean:b,pressure_msl_mean:c}})};};`);
+w.eval(`pickSheet('wx')`);click($('u-wx-local'));await wait(60);
+const lw=J("DB.weathers.find(x=>x.id==='wx-sen-local')");
+chk('r2: Local average = this month over 10 years, QNH + terrain altitude (not the GPS 999 m)',lw&&lw.temp===1.5&&lw.rh===85&&lw.pres===1020&&lw.presType==='sea'&&lw.alt===412&&J('S.curWxId')==='wx-sen-local'&&/start_date=\d{4}-01-01/.test(w.eval('lastUrl')),JSON.stringify(lw));
+
 // 9. Restart
 w.eval('saveDB()');await wait(60);const w2=await open(w.localStorage.getItem(SK));
+chk('restart: trueSnaps kept',JSON.parse(w2.eval("JSON.stringify(DB.projectiles.some(p=>Array.isArray(p.trueSnaps)&&p.trueSnaps.length===2))"))===true);
 chk('restart: Ultimate still in use, not seeded twice, Advanced mode and recent ranges kept',J.call(null,'0')===0&&JSON.parse(w2.eval("JSON.stringify([APP.layouts.filter(l=>l.tpl==='ultimate').length,activeLayout().tpl,APP.advMode,APP.uRecent.length>0])"))+''==='1,ultimate,true,true',w2.eval("JSON.stringify([APP.layouts.filter(l=>l.tpl==='ultimate').length,activeLayout().tpl,APP.advMode])"));
 chk('no errors',w.errs.length===0&&w2.errs.length===0,w.errs.concat(w2.errs).slice(0,3).join(' / '));
 console.log(`PASS ${pass}   FAIL ${fail}`);process.exit(fail?1:0);

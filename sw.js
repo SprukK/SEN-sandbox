@@ -16,13 +16,20 @@
    RELEASE CHECKLIST (every version): bump CACHE below in the same commit as the new index.html.
    Nothing else in the PWA kit changes. Keep a versioned copy of the build for the archive if
    wanted, but index.html is the canonical app the PWA serves. */
-const CACHE = 'sen-sandbox-v2.18.1-r1-redesign';
+const CACHE = 'sen-sandbox-v2.18.1-r2-redesign';
 const CORE = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  // r2: the fonts ship with the app, so the numbers keep their width offline
+  './fonts/archivo-latin-wdth-normal.woff2',
+  './fonts/archivo-latin-ext-wdth-normal.woff2',
+  './fonts/inter-latin-wght-normal.woff2',
+  './fonts/inter-latin-ext-wght-normal.woff2',
+  './fonts/jetbrains-mono-latin-wght-normal.woff2',
+  './fonts/jetbrains-mono-latin-ext-wght-normal.woff2'
 ];
 
 self.addEventListener('install', e => {

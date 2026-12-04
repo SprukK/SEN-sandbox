@@ -44,7 +44,7 @@ chk('unrelated caches untouched',store.has('other-site-cache'));
   fetch:()=>next()};
  vm.createContext(c2);vm.runInContext(fs.readFileSync(FILE,'utf8'),c2);
  let w=null;h.install({waitUntil:p=>{w=p;}});await w;
- chk('D-13 install fetches every core file with cache:"reload"',added.length===5&&added.every(r=>r.cache==='reload'),added.map(r=>r.cache).join());
+ chk('D-13 install fetches every core file with cache:"reload"',added.length===11&&   /* r2: + 6 font files */ added.every(r=>r.cache==='reload'),added.map(r=>r.cache).join());
  const res=(ok,body)=>({ok,status:ok?200:404,body,clone(){return this;}});
  const nav=async()=>{let p;const t0=Date.now();h.fetch({request:{method:'GET',url:'https://sprukk.github.io/index.html',mode:'navigate'},respondWith:x=>{p=x;},waitUntil:()=>{}});const r=await p;await new Promise(q=>setTimeout(q,20));return{r,ms:Date.now()-t0};};
  next=async()=>res(false,'404-PAGE');let o=await nav();

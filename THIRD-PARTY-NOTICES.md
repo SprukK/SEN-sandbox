@@ -238,3 +238,10 @@ Licensed under the Apache License, Version 2.0:
    limitations under the License.
 
 ```
+
+## Fonts (sandbox r2, `fonts/`)
+
+Archivo, Inter and JetBrains Mono — variable WOFF2 files (latin + latin-ext subsets) taken from Fontsource 5.x
+(`@fontsource-variable/archivo`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`).
+All three are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Archivo © Omnibus-Type; Inter © The Inter Project Authors; JetBrains Mono © JetBrains s.r.o.
