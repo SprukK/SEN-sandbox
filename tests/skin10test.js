@@ -217,6 +217,11 @@ $('u-wx-t').dispatchEvent(new w.Event('focus'));
 chk('r7 units: fields follow Settings (°F · inHg · ft), stored canonical',/°F/.test(T('sbox'))&&/inHg/.test(T('sbox'))&&Math.abs(+$('u-wx-t').value-3)<1e-9,$('u-wx-t').value+' | '+[...$('sbox').querySelectorAll('label')].map(l=>l.textContent).join(','));
 w.eval(`UNITS.temp='c';UNITS.pres='hpa';UNITS.alt='m';closeSheet()`);
 
+// r8: swipe-to-close is wired once; root pull-to-refresh is held while a sheet is open (real touch drags: real-Chrome check)
+chk('r8: sheet swipe wired once (fieldInit)',w.eval('typeof sheetSwipeInit')==='function'&&w.eval('sheetSwipeInit._on')===true);
+{const css=[...w.document.querySelectorAll('style')].map(x=>x.textContent).join('');
+chk('r8: no pull-to-refresh while a sheet is open (overscroll-behavior on html/body), handle takes the gesture',/html:has\(\.sheet\.open\),html:has\(\.sheet\.open\) body\{overscroll-behavior-y:contain\}/.test(css)&&/\.sgrab\{position:relative;touch-action:none\}/.test(css));}
+
 // 9. Restart
 w.eval('saveDB()');await wait(60);const w2=await open(w.localStorage.getItem(SK));
 chk('restart: sun mode kept',w2.document.documentElement.classList.contains('sun'));

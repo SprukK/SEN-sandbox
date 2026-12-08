@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#121417">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>SEN Sandbox V2.18.1-r7-redesign</title>
+<title>SEN Sandbox V2.18.1-r8-redesign</title>
 <style>
 /* ═══════════ SEN PLATFORM V1.24.0 — fold-aware layout: two panes + live solution rail on the inner screen (no physics change) ═══════════ */
 :root{
@@ -800,6 +800,8 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
   #page-holds.u-pg .tablebox td:nth-child(4){grid-area:m;font-size:12px;color:var(--text2);text-align:right}
   #page-holds.u-pg .tablebox .xs-hint,#page-holds.u-pg .tablebox .swipe-hint{display:none}
 }
+html:has(.sheet.open),html:has(.sheet.open) body{overscroll-behavior-y:contain}   /* r8: a swipe on an open sheet never reaches pull-to-refresh */
+.sgrab{position:relative;touch-action:none}.sgrab::before{content:'';position:absolute;left:-80px;right:-80px;top:-14px;bottom:-14px}   /* r8: a handle you can actually grab */
 .u-wxg{margin:8px 0}.u-wxg [hidden]{display:none}   /* r7 Weather now */
 /* r6 Profiles and Layouts: list rows as tiles — name in the text face, details in mono, the one in use outlined */
 .u-pg .pitem{background:var(--bg);border:0;border-radius:14px;padding:10px 12px;min-height:56px}
@@ -1535,7 +1537,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 <div class="page u-pg" id="page-settings">
   <div id="settings-body"></div>
   <div class="btnrow"><button class="btn" id="reload-btn" onclick="reloadApp()">Reload app</button></div>
-  <div class="note">SEN Sandbox V2.18.1-r7-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
+  <div class="note">SEN Sandbox V2.18.1-r8-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
 </div>
 
 <!-- V2.18.1-r1 Skin 10 pages -->
@@ -4407,7 +4409,7 @@ function dopeRfRender(){
 }
 function exportDope(){
   const c=getCard();if(!c)return;
-  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r7-redesign'},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r8-redesign'},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(c.name||'dope')+'.json';a.click();
 }
 function deleteDope(){
@@ -5068,7 +5070,7 @@ function saveWx(id){
   saveDB();closeModal();renderProfiles();refreshSelects();Bus.notify();
 }
 function exportAll(){
-  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r7-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
+  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r8-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sen-ballistics-export.json';a.click();
 }
 function importAll(input){
@@ -6383,6 +6385,37 @@ function reloadApp(){
   if(anyDevice()&&!confirm('Reloading disconnects every connected device (Calypso, rangefinder, LabRadar). Reload anyway?'))return;
   location.reload();
 }
+/* r8 — swipe down closes a sheet, as in other apps: drag the handle, or the sheet while it is scrolled to the top.
+   The sheet follows the finger; past a quarter of its height, or a quick flick, it closes (closeSheet, the same path as
+   tapping outside), otherwise it springs back. Fields, sliders and the range tape keep their own gestures. The drag is
+   taken with preventDefault, so it never becomes the browser's pull-to-refresh (which reloads and drops every device). */
+function sheetSwipeInit(){
+  const sh=document.getElementById('sheet'),sb=document.getElementById('sbox');if(!sh||!sb||sheetSwipeInit._on)return;sheetSwipeInit._on=true;
+  let y0=0,t0=0,dy=0,arm=false,grab=false,drag=false;
+  const atTop=()=>sh.scrollTop<=0&&sb.scrollTop<=0;
+  const reset=anim=>{sb.style.transition=anim?'transform .18s ease-out':'';sb.style.transform='';if(anim)setTimeout(()=>{sb.style.transition='';},200);};
+  sh.addEventListener('touchstart',e=>{
+    drag=false;arm=false;if(!sh.classList.contains('open')||e.touches.length!==1)return;
+    const t=e.target;grab=!!(t.closest&&t.closest('.sgrab'));
+    const own=t.closest&&t.closest('input,select,textarea,.u-tape,.u-clock,[data-noswipe]');
+    arm=grab||(!own&&sb.contains(t)&&atTop());y0=e.touches[0].clientY;t0=Date.now();dy=0;
+  },{passive:true});
+  sh.addEventListener('touchmove',e=>{
+    if(!arm)return;const d=e.touches[0].clientY-y0;
+    if(!drag){if(d<-4&&!grab){arm=false;return;}if(d<=8)return;if(!grab&&!atTop()){arm=false;return;}drag=true;sb.style.transition='none';}
+    dy=Math.max(0,d);if(e.cancelable)e.preventDefault();sb.style.transform='translateY('+dy+'px)';
+  },{passive:false});
+  const end=()=>{
+    if(!drag){arm=false;return;}drag=arm=false;
+    const h=sb.getBoundingClientRect().height||1,v=dy/Math.max(1,Date.now()-t0),rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(dy>Math.max(80,Math.min(h*0.25,200))||(v>0.6&&dy>30)){
+      if(rm){reset(false);closeSheet();return;}
+      sb.style.transition='transform .18s ease-out';sb.style.transform='translateY('+Math.round(h+40)+'px)';
+      setTimeout(()=>{reset(false);closeSheet();},180);
+    }else reset(!rm);
+  };
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+}
 // V2.11.0 r2 — keep sheets above Android's on-screen keyboard: --kb = the part of the window it covers
 function kbInit(){
   const vv=window.visualViewport;if(!vv)return;
@@ -6744,7 +6777,7 @@ function fieldInit(){
   const b=document.getElementById('fd-btn');
   if(b&&!b._g){b._g=true;senGesture(b,{tap:()=>pickSheet('dist'),hold:fdHold,drag:fdDrag,end:fdEnd});}
   hdrPage(curPage());fieldSync();
-  if(!fieldInit._done){fieldInit._done=true;backInit();kbInit();devInit();divInit();helpSync();APP.theme=themeClean(APP.theme);themeApply(false);stripInit();sesSync();renderNav();setTruTab(APP.truTab,true);r10Init();   // V2.11.0 r2 + r3 + r5 + r7 + r8 + r10
+  if(!fieldInit._done){fieldInit._done=true;backInit();kbInit();sheetSwipeInit();devInit();divInit();helpSync();APP.theme=themeClean(APP.theme);themeApply(false);stripInit();sesSync();renderNav();setTruTab(APP.truTab,true);r10Init();   // V2.11.0 r2 + r3 + r5 + r7 + r8 + r10
     Bus.on(()=>{if(curPage()==='holds')renderHolds();});}   // r7: Holds follows the session like the other pages
 }
 
@@ -8700,16 +8733,16 @@ function driveSave(files){
   if(files.every(f=>driveEnqueue(...f)))driveTapSend();else driveRender();
 }
 function driveBackupNow(){
-  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r7-redesign'};
+  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r8-redesign'};
   driveSave([['backups','SEN backup '+driveStamp()+'.json','application/json',JSON.stringify(d,null,1),'backup']]);
 }
 function driveSaveProfile(t,id){
   const b=shareBundle(t,id),type=SHARE_TYPES[t],rec=b&&DB[type].find(x=>x.id===id);if(!b)return;
-  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r7-redesign'},null,1)]]);
+  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r8-redesign'},null,1)]]);
 }
 function driveSaveDope(){
   const c=getCard();if(!c)return;
-  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r7-redesign'},null,1)]];
+  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r8-redesign'},null,1)]];
   const h=dopePrintHTML(c);   // null when the card can't be computed — the JSON still goes
   if(h)f.push(['dope','Dope — '+(c.name||'card')+' (print)','text/html','<!doctype html><meta charset="utf-8"><title>'+esc(c.name||'Dope')+'</title>'+h.replace(/<table>/g,'<table border="1" cellpadding="4" style="border-collapse:collapse">'),'',DRIVE_DOC]);   // → Google Doc
   driveSave(f);
@@ -8721,7 +8754,7 @@ function driveSaveShots(){
   const csv='shot,velocity_ms,velocity_fps,kept,running_sd_ms,time\n'+c.shots.map((v,i)=>[i+1,v.toFixed(2),(v/0.3048).toFixed(1),c.off.includes(i)?'no':'yes',run[i].sd==null?'':run[i].sd.toFixed(2),c.times[i]?new Date(c.times[i]).toISOString():''].join(',')).join('\n')+
     '\n\nkept_n,mean_ms,es_ms,sd_ms\n'+[st.n,st.mean.toFixed(2),st.es.toFixed(2),st.sd==null?'':st.sd.toFixed(2)].join(',')+'\n'+(notes?'\nnotes\n'+q(notes)+'\n':'');
   driveSave([['shots',nm,'text/csv',csv,'',DRIVE_SHEET],   // → Google Sheet
-    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r7-redesign',saved:new Date().toISOString()},null,1)]]);
+    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r8-redesign',saved:new Date().toISOString()},null,1)]]);
 }
 function driveWindRows(){
   const now=Date.now(),win=wavgWin();
@@ -8733,7 +8766,7 @@ function driveSaveWind(){
   const rows=driveWindRows();if(!rows.length||rows.every(r=>!r.readings)){alert('No wind readings to save — connect a Calypso first.');return;}
   const t=new Date().toISOString(),keys=Object.keys(rows[0]);
   driveSave([['wind','Wind '+driveStamp(),'text/csv','time,'+keys.join(',')+'\n'+rows.map(r=>[t,...keys.map(k=>r[k]==null?'':String(r[k]).replace(/,/g,' '))].join(',')).join('\n')+'\n','',DRIVE_SHEET],   // → Google Sheet
-    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r7-redesign'},null,1)]]);
+    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r8-redesign'},null,1)]]);
 }
 // Restore: JSON files in Backups, Profiles and Dope cards, newest first → the normal import.
 async function driveRestoreList(){

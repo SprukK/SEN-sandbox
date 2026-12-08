@@ -5,6 +5,18 @@ Versions: `V{Main base}-r{n}`. Deploy set per release: `RTI-SEN-Ballistic-Calcul
 
 ---
 
+## V2.18.1-r8-redesign — swipe down closes sheets; no pull-to-refresh on an open sheet
+
+**Owner request (2026-12-08).** Sheets show a handle, which in every other app means "swipe down to close" — here the swipe reloaded the page instead.
+
+**Change (UI only).**
+- **Swipe to close:** drag the handle down, or drag the sheet down when it is scrolled to the top. Past a quarter of the sheet (at least 80 px, at most 200 px) or a quick flick, it slides away and closes the same way as ✕ / Back; a shorter drag springs back. Inputs, the range tape and the clock keep their own gestures; with reduced motion it closes without the slide.
+- **No reload:** while a sheet is open, `html`/`body` get `overscroll-behavior-y: contain`, so the browser's pull-to-refresh can't fire. Scrolling inside a long sheet works as before.
+
+**Tests.** New `swipetest.js` (real Chromium, real touch events, 412 and 780 px): 18 / 18. `skin10test.js` 83 → 85.
+
+**Verify.** Every suite in `tests/README.md` green except `bcmigtest.js` 10/1 (pre-existing on Main V2.18.1).
+
 ## V2.18.1-r7-redesign — Weather chip: "Weather now" (Manual · Live · copy from external sensor · copy from zero)
 
 **Owner request (2026-12-08).** The Shoot chip "Air" becomes "Weather" and opens a page to type the current weather, with the options Manual · Live · Copy from external sensor · Copy from zero. Owner ruling (decision card): Live follows a connected weather sensor, as Live wind follows the Calypso.
