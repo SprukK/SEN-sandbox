@@ -174,6 +174,17 @@ click($('u-sun'));chk('r3 sun mode: one tap in the header → light look, rememb
 w.eval(`gotoPage('home');Bus.setWind(4,90,'manual');Bus.notify()`);await wait(20);
 chk('r3 lane: bend labelled "not to scale"',/bend not to scale/.test(T('home-windview')));
 
+// 12. r4: the remaining field pages on the Skin 10 page layer
+chk('r4: Wind, Truing, Sensors and Holds carry the Skin 10 page layer',['wind','truing','sensors','holds'].every(p=>$('page-'+p).classList.contains('u-pg'))&&/V2\.18\.1-r4/.test([...w.document.querySelectorAll('style')].map(x=>x.textContent).join('')));
+chk('r4: pages not yet restyled are untouched',['traj','solver','stab','bench','formulas','profiles','layouts'].every(p=>!$('page-'+p).classList.contains('u-pg')));
+w.eval(`gotoPage('holds')`);await wait(30);
+chk('r4 Holds: rows keep their five cells (range · hold · clk · mark · wind)',[...$('hd-tbody').querySelectorAll('tr')].every(r=>r.children.length===5)&&$('hd-tbody').children.length>3);
+{const w3=await open(w.localStorage.getItem(SK),840,910);w3.eval(`gotoPage('truing')`);await wait(40);
+ const r3=w3.document.getElementById('sol-rail');const onT=r3.classList.contains('u-pg')&&w3.document.documentElement.classList.contains('pane-page');
+ w3.eval(`gotoPage('home')`);await wait(40);
+ chk('r4 inner screen: Truing results in the right pane keep the page look, Home\'s rail does not',onT&&!r3.classList.contains('u-pg'));
+ chk('r4 inner screen: no errors',w3.errs.length===0,w3.errs.slice(0,2).join(' / '));}
+
 // 9. Restart
 w.eval('saveDB()');await wait(60);const w2=await open(w.localStorage.getItem(SK));
 chk('restart: sun mode kept',w2.document.documentElement.classList.contains('sun'));

@@ -5,6 +5,24 @@ Versions: `V{Main base}-r{n}`. Deploy set per release: `RTI-SEN-Ballistic-Calcul
 
 ---
 
+## V2.18.1-r4-redesign — Skin 10 on the field pages (Wind, Truing, Sensors, Holds)
+
+**Owner request (2026-12-08).** Restyle the rest of the app in Skin 10; plan agreed as three releases (r4 field pages, r5 advanced pages, r6 setup pages).
+
+**Change (UI only; no physics, data or wiring change).**
+- **One page layer** (`.u-pg`, CSS) on the shared building blocks, so every page that carries it looks like Shoot / Plan / Gear: results on a card as big condensed numbers (elevation / hold in amber, wind in blue), each stat on its own tile; input groups as rounded cards with 16 px fields; switches and the Truing tool tabs as segmented controls; primary buttons full-height amber. Pages: Wind, Truing (all four tools), Sensors, Holds.
+- **Holds on a phone:** each range is one large row — range · hold (big) · wind hold, with the click equivalent and reticle mark under them; no sideways swipe. Wider screens keep the table.
+- **Sensors:** each device's status line sits on its own strip with the Connect button.
+- **Inner screen:** the results that move to the right pane (Truing) keep the same look there; Home's rail is unchanged.
+
+**Tests.** `skin10test.js` 63 → 68 (layer on the four pages and only them, Holds rows keep all five cells, Truing results in the pane keep the look, no errors at 840 px).
+
+**Verify.** Every suite in `tests/README.md` green except `bcmigtest.js` 10/1 (pre-existing on Main V2.18.1). Chromium 412 / 780 px (dark and sun): no sideways scroll, no console errors.
+
+**Files.** `index.html`, `RTI-SEN-Ballistic-Calculator-V2.18.1-r4-redesign.html`, `sw.js` (CACHE `sen-sandbox-v2.18.1-r4-redesign`), `tests/skin10test.js`, this file, `README.md`.
+
+---
+
 ## V2.18.1-r3-redesign — Plan at a glance, sun mode, wind bend exaggerated
 
 **Owner request (2026-12-04).** Items 6–8 of the layout review: Skin 10 Plan tab, exaggerated bend in the wind-from-above view (labelled), quick light/dark switch for bright sun.

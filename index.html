@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#121417">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>SEN Sandbox V2.18.1-r3-redesign</title>
+<title>SEN Sandbox V2.18.1-r4-redesign</title>
 <style>
 /* ═══════════ SEN PLATFORM V1.24.0 — fold-aware layout: two panes + live solution rail on the inner screen (no physics change) ═══════════ */
 :root{
@@ -744,6 +744,61 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
   html.fold .apphdr{padding-left:0}
 }
 
+/* ═════════ V2.18.1-r4 — Skin 10 on the remaining pages (UI only) ═════════
+   One layer on the shared building blocks (outcard · stat cells · panel · seg · fields · tables), scoped by .u-pg:
+   results as big condensed numbers on a card, inputs grouped on cards, segmented switches, rounded fields. */
+.u-pg .outcard{background:var(--bg2);border:0;border-radius:20px;padding:12px 14px;margin:10px 0 12px}
+.u-pg .outcard .ot{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--text3);background-image:none;padding-bottom:0;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.u-pg .scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:8px}
+.u-pg .sc{min-width:0;background:var(--bg);border-radius:14px;padding:8px 10px}
+.u-pg .sc .sl{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text3)}
+.u-pg .sc .sv{font-family:var(--disp);font-weight:900;font-stretch:70%;font-size:clamp(28px,8vw,40px);line-height:1;letter-spacing:-.01em;margin:4px 0 2px;white-space:nowrap}
+.u-pg .sc.accent .sv,.u-pg .sc.gold .sv{font-size:clamp(36px,10vw,52px)}
+.u-pg .sc{overflow:hidden}
+.u-pg .sc .sv[style]{white-space:normal}   /* the "run … first" placeholders wrap */
+.u-pg .sc .su{font-family:var(--mono);font-size:12px;color:var(--text2)}
+.u-pg .scs:has(> .sc:only-child) .sc{background:transparent;padding:0}
+.u-pg .panel{background:var(--bg2);border:0;border-radius:18px;padding:12px 14px;margin:10px 0}
+.u-pg .panel .panel{background:var(--bg);margin:8px 0}
+.u-pg .panel h2,.u-pg .panel .ph h2{font-family:var(--sans);font-size:16px;font-weight:700;color:var(--text);letter-spacing:0;text-transform:none}
+.u-pg .panel .psub{font-size:13px;color:var(--text3)}
+.u-pg .fld label{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--text2);text-transform:none;letter-spacing:0}
+.u-pg .fld input,.u-pg .fld select,.u-pg textarea{border-radius:12px;min-height:48px;font-size:16px;background:var(--bg);border:1px solid var(--border2);color:var(--text)}
+.u-pg .fld input:focus,.u-pg .fld select:focus,.u-pg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);outline:0}
+.u-pg textarea{width:100%;padding:10px 12px;font-family:var(--mono)}
+.u-pg .seg,.u-pg .subnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--bg);border-radius:12px;padding:4px;overflow:visible}
+.u-pg .subnav{background:var(--bg2);margin:10px 0 12px}
+.u-pg .seg button,.u-pg .subnav button{min-height:48px;border-radius:9px;border:0;background:transparent;color:var(--text);font-family:var(--sans);font-weight:600;font-size:13px;white-space:normal;line-height:1.2;padding:4px 6px}
+.u-pg .seg button.on,.u-pg .subnav button.on{background:var(--bg3);color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+.u-pg .seg:has(> button:nth-child(5)){grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+.u-pg .btn{border-radius:12px;min-height:48px;font-family:var(--sans);font-weight:600;font-size:14px;background:var(--bg3);border:0}
+.u-pg .btn.primary{min-height:52px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:16px}
+.u-pg .btn-xs{min-height:48px;border-radius:12px;padding:0 14px;font-family:var(--sans);font-weight:600;font-size:14px}
+.u-pg .btnrow{gap:8px}
+.u-pg .note{font-size:13px;line-height:1.5}
+.u-pg .tablebox{background:var(--bg2);border:0;border-radius:18px;padding:10px 12px}
+.u-pg .tablebox .ct{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.06em}
+.u-pg .tablebox td{font-family:var(--mono);font-size:13px}
+.u-pg .tablebox tr.hl td,.u-pg .tablebox tr.cur td{color:var(--accent)}
+.u-pg .ble-dot{width:10px;height:10px}
+.u-pg [id$="status-text"],.u-pg [id$="-status"]{font-family:var(--sans);font-weight:600}
+/* Sensors: one card per device, the status line as a pill */
+#page-sensors.u-pg .panel>div:has(> span > .ble-dot){background:var(--bg);border-radius:14px;padding:6px 6px 6px 12px}
+/* Holds: big rows on a phone — range · hold · wind on top, click equivalent and reticle mark under them */
+@media(max-width:600px){
+  #page-holds.u-pg .tablebox{overflow:visible;-webkit-mask-image:none;mask-image:none}
+  #page-holds.u-pg .tablebox table,#page-holds.u-pg .tablebox tbody{display:block;width:100%}
+  #page-holds.u-pg .tablebox thead{display:none}
+  #page-holds.u-pg .tablebox tr{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"r h w" "r c m";gap:0 8px;align-items:baseline;padding:8px 10px;margin:4px 0;border-radius:12px;background:var(--bg)}
+  #page-holds.u-pg .tablebox td{border:0;padding:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #page-holds.u-pg .tablebox td:nth-child(1){grid-area:r;align-self:center;font-weight:700;font-size:15px}
+  #page-holds.u-pg .tablebox td:nth-child(2){grid-area:h;font-family:var(--disp);font-weight:900;font-stretch:70%;font-size:28px;line-height:1.1;color:var(--accent)}
+  #page-holds.u-pg .tablebox td:nth-child(5){grid-area:w;font-family:var(--disp);font-weight:800;font-stretch:75%;font-size:22px;line-height:1.1;color:var(--gold);text-align:right}
+  #page-holds.u-pg .tablebox td:nth-child(3){grid-area:c;font-size:12px;color:var(--text3)}
+  #page-holds.u-pg .tablebox td:nth-child(3)::before{content:'clk ';}
+  #page-holds.u-pg .tablebox td:nth-child(4){grid-area:m;font-size:12px;color:var(--text2);text-align:right}
+  #page-holds.u-pg .tablebox .xs-hint,#page-holds.u-pg .tablebox .swipe-hint{display:none}
+}
 </style>
 </head>
 <body>
@@ -1013,7 +1068,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 </div>
 
 <!-- ═══════════ BC TRUING (A6) ═══════════ -->
-<div class="page" id="page-truing">
+<div class="page u-pg" id="page-truing">
   <div class="subnav advtabs trtabs" role="tablist" aria-label="BC and truing tools"><button type="button" role="tab" data-trt="vel" onclick="setTruTab('vel')">Velocity</button><button type="button" role="tab" data-trt="imp" onclick="setTruTab('imp')">Impacts</button><button type="button" role="tab" data-trt="bc" onclick="setTruTab('bc')">BC / SD</button><button type="button" role="tab" data-trt="mvt" onclick="setTruTab('mvt')">MV–temp</button></div>
   <div class="panel" id="tu-projbar" data-tt="vel">   <!-- V2.16.2 TR-01: the projectile being trued, on top -->
     <div class="fld"><label>Projectile to true</label><select id="tu-proj" onchange="tuLoadProj()"></select></div>
@@ -1083,7 +1138,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 </div>
 
 <!-- ═══════════ HOLDS · B2 reticle holdover + B3 HFT/benchrest cheat sheet (V1.14.0) ═══════════ -->
-<div class="page" id="page-holds">
+<div class="page u-pg" id="page-holds">
   <div class="panel">
     <div class="ph"><h2>Reticle holdover · cheat sheet</h2><span class="psub">turret stays at zero — hold with the reticle</span></div>
     <div class="fgrid3">
@@ -1192,7 +1247,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 </div>
 
 <!-- ═══════════ WIND DRIFT (A4) ═══════════ -->
-<div class="page" id="page-wind">
+<div class="page u-pg" id="page-wind">
   <div class="outcard">
     <div class="ot"><span>Wind drift · at <span id="wd-out-dist">—</span></span><span id="wd-clock-lbl"></span></div>
     <div class="scs" id="wd-outs"><div class="sc"><div class="sv" style="font-size:14px;color:var(--text3)">Run trajectory first, then set wind</div></div></div>
@@ -1330,7 +1385,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 </div>
 
 <!-- ═══════════ SENSORS (D5) ═══════════ -->
-<div class="page" id="page-sensors">
+<div class="page u-pg" id="page-sensors">
   <div class="panel">
     <h2>Calypso Mini AB · wind</h2>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
@@ -1447,7 +1502,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 <div class="page" id="page-settings">
   <div id="settings-body"></div>
   <div class="btnrow"><button class="btn" id="reload-btn" onclick="reloadApp()">Reload app</button></div>
-  <div class="note">SEN Sandbox V2.18.1-r3-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
+  <div class="note">SEN Sandbox V2.18.1-r4-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
 </div>
 
 <!-- V2.18.1-r1 Skin 10 pages -->
@@ -4319,7 +4374,7 @@ function dopeRfRender(){
 }
 function exportDope(){
   const c=getCard();if(!c)return;
-  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r3-redesign'},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r4-redesign'},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(c.name||'dope')+'.json';a.click();
 }
 function deleteDope(){
@@ -4980,7 +5035,7 @@ function saveWx(id){
   saveDB();closeModal();renderProfiles();refreshSelects();Bus.notify();
 }
 function exportAll(){
-  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r3-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
+  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r4-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sen-ballistics-export.json';a.click();
 }
 function importAll(input){
@@ -7175,6 +7230,7 @@ function applyPane(p){
   paneShown=m;
   document.documentElement.classList.toggle('pane-none',m==='none');
   document.documentElement.classList.toggle('pane-page',m==='page');
+  document.getElementById('sol-rail')?.classList.toggle('u-pg',m==='page'&&!!document.getElementById('page-'+p)?.classList.contains('u-pg'));   // r4: page results keep the Skin 10 page look in the right pane
   if(m==='rail')paneIn(hr?hr.map(x=>x.el):RAIL_BLOCKS);else if(m==='page')paneIn(PANE_PAGE[p]);
   const sw=document.getElementById('pane-sw'),show=document.getElementById('pane-show');
   if(sw){const modes=paneModes(p);sw.replaceChildren(...(m&&modes.length>1?modes.map(x=>{const b=document.createElement('button');b.className='btn-xs'+(x===m?' on':'');b.textContent=PANE_LABEL[x];b.setAttribute('aria-pressed',String(x===m));b.onclick=()=>setPaneMode(p,x);return b;}):[]));}
@@ -8546,16 +8602,16 @@ function driveSave(files){
   if(files.every(f=>driveEnqueue(...f)))driveTapSend();else driveRender();
 }
 function driveBackupNow(){
-  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r3-redesign'};
+  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r4-redesign'};
   driveSave([['backups','SEN backup '+driveStamp()+'.json','application/json',JSON.stringify(d,null,1),'backup']]);
 }
 function driveSaveProfile(t,id){
   const b=shareBundle(t,id),type=SHARE_TYPES[t],rec=b&&DB[type].find(x=>x.id===id);if(!b)return;
-  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r3-redesign'},null,1)]]);
+  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r4-redesign'},null,1)]]);
 }
 function driveSaveDope(){
   const c=getCard();if(!c)return;
-  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r3-redesign'},null,1)]];
+  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r4-redesign'},null,1)]];
   const h=dopePrintHTML(c);   // null when the card can't be computed — the JSON still goes
   if(h)f.push(['dope','Dope — '+(c.name||'card')+' (print)','text/html','<!doctype html><meta charset="utf-8"><title>'+esc(c.name||'Dope')+'</title>'+h.replace(/<table>/g,'<table border="1" cellpadding="4" style="border-collapse:collapse">'),'',DRIVE_DOC]);   // → Google Doc
   driveSave(f);
@@ -8567,7 +8623,7 @@ function driveSaveShots(){
   const csv='shot,velocity_ms,velocity_fps,kept,running_sd_ms,time\n'+c.shots.map((v,i)=>[i+1,v.toFixed(2),(v/0.3048).toFixed(1),c.off.includes(i)?'no':'yes',run[i].sd==null?'':run[i].sd.toFixed(2),c.times[i]?new Date(c.times[i]).toISOString():''].join(',')).join('\n')+
     '\n\nkept_n,mean_ms,es_ms,sd_ms\n'+[st.n,st.mean.toFixed(2),st.es.toFixed(2),st.sd==null?'':st.sd.toFixed(2)].join(',')+'\n'+(notes?'\nnotes\n'+q(notes)+'\n':'');
   driveSave([['shots',nm,'text/csv',csv,'',DRIVE_SHEET],   // → Google Sheet
-    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r3-redesign',saved:new Date().toISOString()},null,1)]]);
+    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r4-redesign',saved:new Date().toISOString()},null,1)]]);
 }
 function driveWindRows(){
   const now=Date.now(),win=wavgWin();
@@ -8579,7 +8635,7 @@ function driveSaveWind(){
   const rows=driveWindRows();if(!rows.length||rows.every(r=>!r.readings)){alert('No wind readings to save — connect a Calypso first.');return;}
   const t=new Date().toISOString(),keys=Object.keys(rows[0]);
   driveSave([['wind','Wind '+driveStamp(),'text/csv','time,'+keys.join(',')+'\n'+rows.map(r=>[t,...keys.map(k=>r[k]==null?'':String(r[k]).replace(/,/g,' '))].join(',')).join('\n')+'\n','',DRIVE_SHEET],   // → Google Sheet
-    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r3-redesign'},null,1)]]);
+    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r4-redesign'},null,1)]]);
 }
 // Restore: JSON files in Backups, Profiles and Dope cards, newest first → the normal import.
 async function driveRestoreList(){
