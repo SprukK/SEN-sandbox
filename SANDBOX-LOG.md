@@ -5,6 +5,24 @@ Versions: `V{Main base}-r{n}`. Deploy set per release: `RTI-SEN-Ballistic-Calcul
 
 ---
 
+## V2.18.1-r7-redesign — Weather chip: "Weather now" (Manual · Live · copy from external sensor · copy from zero)
+
+**Owner request (2026-12-08).** The Shoot chip "Air" becomes "Weather" and opens a page to type the current weather, with the options Manual · Live · Copy from external sensor · Copy from zero. Owner ruling (decision card): Live follows a connected weather sensor, as Live wind follows the Calypso.
+
+**Change (UI + one weather profile; no physics change).**
+- **Chip:** Rifle · Ammo · **Weather**; a tap opens *Weather now*.
+- **Weather now:** Manual | Live switch; temperature, humidity, pressure with **Station / Sea level (QNH)** and the altitude that QNH needs (fields in the Settings units, stored canonical, decimal comma accepted). *Copy from external sensor* fills the fields from one reading; *Copy from zero* fills them from the rifle's zero conditions (station pressure). *Use this weather* saves it as the weather profile "Weather now · hh:mm" (`wx-sen-now`) and makes it the session's current weather, so Shoot, Plan, dope cards and exports use it like any profile. QNH is converted to station pressure by the ICAO atmosphere as everywhere (1022 hPa at 298 m → 986.40 hPa). Out-of-range values and a QNH without an altitude are refused with the reason.
+- **Live:** follows a connected weather sensor; each reading updates the session. None of the supported devices reports air yet (the Calypso gives wind only; the FX chrono's environment sensors are not decoded — LAB-03), so Live and Copy from external sensor say so and stay on Manual. A future driver only adds itself to `U_WX_SENSORS` and calls `uWxLive()`.
+- Saved weather profiles, Same as zero and the built-in presets (worst case, local average) are still under Gear → Weather now.
+
+**Tests.** `skin10test.js` 71 → 83 (sheet and options, Live / copy without a sensor, a simulated sensor for copy and Live, copy from zero, QNH without altitude refused, typed QNH → ICAO station pressure in the session, chip text, imperial units).
+
+**Verify.** Every suite in `tests/README.md` green except `bcmigtest.js` 10/1 (pre-existing on Main V2.18.1). Chromium 412 / 780 px, XL text and sun mode: no sideways scroll, no console errors.
+
+**Files.** `index.html`, `RTI-SEN-Ballistic-Calculator-V2.18.1-r7-redesign.html`, `sw.js` (CACHE `sen-sandbox-v2.18.1-r7-redesign`), `tests/skin10test.js`, this file, `README.md`.
+
+---
+
 ## V2.18.1-r6-redesign — Skin 10 on the setup pages (Profiles, Layouts, Settings) + two skin candidates
 
 **Owner request (2026-12-08).** Last of the three restyle releases; with it every page is on Skin 10. Owner ruling 2026-12-06: keep the two Gemini designs as skin candidates.

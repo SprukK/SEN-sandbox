@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#121417">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>SEN Sandbox V2.18.1-r6-redesign</title>
+<title>SEN Sandbox V2.18.1-r7-redesign</title>
 <style>
 /* ═══════════ SEN PLATFORM V1.24.0 — fold-aware layout: two panes + live solution rail on the inner screen (no physics change) ═══════════ */
 :root{
@@ -800,6 +800,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
   #page-holds.u-pg .tablebox td:nth-child(4){grid-area:m;font-size:12px;color:var(--text2);text-align:right}
   #page-holds.u-pg .tablebox .xs-hint,#page-holds.u-pg .tablebox .swipe-hint{display:none}
 }
+.u-wxg{margin:8px 0}.u-wxg [hidden]{display:none}   /* r7 Weather now */
 /* r6 Profiles and Layouts: list rows as tiles — name in the text face, details in mono, the one in use outlined */
 .u-pg .pitem{background:var(--bg);border:0;border-radius:14px;padding:10px 12px;min-height:56px}
 .u-pg .pitem .pn{font-family:var(--sans);font-size:15px;font-weight:600}
@@ -1534,7 +1535,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 <div class="page u-pg" id="page-settings">
   <div id="settings-body"></div>
   <div class="btnrow"><button class="btn" id="reload-btn" onclick="reloadApp()">Reload app</button></div>
-  <div class="note">SEN Sandbox V2.18.1-r6-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
+  <div class="note">SEN Sandbox V2.18.1-r7-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
 </div>
 
 <!-- V2.18.1-r1 Skin 10 pages -->
@@ -2265,7 +2266,7 @@ let APP={bright:1.0,dual:true,precision:'normal',transonicWarn:true,defaultDrag:
 const hasKey=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const APP_DEF={...APP};
 const APP_LATER={sun:'boolean',planStep:'number',planTo:'number',   // r3
-  ultDefault:'boolean',ultR2:'boolean',advMode:'boolean',setTab:'string',retMode:'string',uRecent:'array',wizDone:'boolean',   // V2.18.1-r1 Skin 10
+  ultDefault:'boolean',ultR2:'boolean',wxLive:'boolean',advMode:'boolean',setTab:'string',retMode:'string',uRecent:'array',wizDone:'boolean',   // V2.18.1-r1 Skin 10
   advLast:'string',calMount:'number',calMountSrc:'string',chNotes:'string',chrono:'object',chronoStr:'object',drive:'object',fdTipSeen:'boolean',retMig1:'boolean',seeded:'object',fieldDefault:'boolean',help:'object',helpAll:'boolean',hmTgtBrg:'number',hmWindBrg:'number',iosHintOff:'boolean',layoutId:'string',layouts:'array',navTabs:'array',panes:'object',railW:'number',retMag:'number',run:'object',tgtBrgSrc:'string',theme:'object',truTab:'string'};
 const appType=k=>hasKey(APP_DEF,k)?(APP_DEF[k]===null?'string':typeof APP_DEF[k]):hasKey(APP_LATER,k)?APP_LATER[k]:null;
 const nullOk=k=>!hasKey(APP_DEF,k)||APP_DEF[k]===null;
@@ -4406,7 +4407,7 @@ function dopeRfRender(){
 }
 function exportDope(){
   const c=getCard();if(!c)return;
-  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r6-redesign'},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r7-redesign'},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(c.name||'dope')+'.json';a.click();
 }
 function deleteDope(){
@@ -5067,7 +5068,7 @@ function saveWx(id){
   saveDB();closeModal();renderProfiles();refreshSelects();Bus.notify();
 }
 function exportAll(){
-  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r6-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
+  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r7-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sen-ballistics-export.json';a.click();
 }
 function importAll(input){
@@ -6062,7 +6063,7 @@ const HOME_MODS={
   chronograph:{el:'home-chronograph',name:'Chrono Graph — live shot waveform'},   // V2.16.0
   timer:{el:'home-timer',name:'Card timer + shot count'},
   course:{el:'home-course',name:'Course runner (stage · targets · calls)'},
-  chips:{el:'home-chips',name:'Rifle · Ammo · Air chips (Skin 10)'},   // r2
+  chips:{el:'home-chips',name:'Rifle · Ammo · Weather chips (Skin 10)'},   // r2
   hero:{el:'home-hero',name:'Answer — big dial + wind (Skin 10)'},   // V2.18.1-r1
   range:{el:'home-range',name:'Range tape + keypad (Skin 10)'},
   windchip:{el:'home-windchip',name:'Wind clock button (Skin 10)'},
@@ -8350,6 +8351,69 @@ function uWxPresets(){
   place.append(pi,uBtn('u-use','Find',()=>{const q=pi.value.trim();if(q)uLocalAvg(q);}));
   box.append(place,uEl('div','u-note u-wx-msg'));box.lastChild.id='u-wx-msg';
 }
+/* ── r7: Weather — the Shoot chip opens "Weather now". The shooter types the air the weather meter or watch shows
+   (fields in the Settings units, stored canonical), or copies it from a connected sensor or from the rifle's zero.
+   It is saved as one weather profile (U_WX_NOW) and becomes the session's current weather, so every solution, dope
+   card and export sees it exactly like any other profile. Sea-level pressure (QNH, what the Garmin and weather apps
+   show) needs the altitude and is converted to station pressure by the ICAO atmosphere like every QNH (§3–6).
+   Owner's options (2026-12-08): Manual · Live (follows a connected weather sensor, as Live wind follows the Calypso)
+   · Copy from external sensor (one reading) · Copy from zero. ── */
+const U_WX_NOW='wx-sen-now';
+const U_WX_LIM={temp:[-40,60],pres:[500,1100],rh:[0,100],alt:[-430,5000]};
+/* Connected devices that report the air. None of the supported devices does yet (the Calypso Mini AB gives wind only;
+   the FX chrono's environment sensors are not decoded — LAB-03); a driver that does adds itself here. */
+const U_WX_SENSORS=[];
+function uWxFromSensors(){for(const f of U_WX_SENSORS){try{const r=f();if(r)return r;}catch(e){}}return null;}
+/* Live: a weather driver calls this with each reading while APP.wxLive is on (none ships yet). */
+function uWxLive(r){if(!APP.wxLive||!r)return;uWxPut(U_WX_NOW,{name:'Weather live · '+(r.src||'sensor'),temp:r.temp,pres:r.pres,presType:r.presType==='sea'?'sea':'station',alt:+r.alt||0,rh:r.rh,notes:'Live from '+(r.src||'a sensor')});}
+function uWxNow(){
+  const a=uSessionAir(),cw=S.curWxId&&S.curWxId!==ZERO_WX?getWx(S.curWxId):null;
+  openSheet('<h3>Weather now</h3>');const box=uById('sbox');if(!box)return;box.classList.add('u-sh');box.dataset.uwx='1';
+  const mode=uEl('div','u-seg');mode.id='u-wx-mode';
+  const mmsg=uEl('div','u-note');mmsg.id='u-wx-mmsg';mmsg.setAttribute('role','status');
+  const mpaint=()=>[...mode.children].forEach((x,i)=>{const on=(i===1)===!!APP.wxLive;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
+  const live=on=>{APP.wxLive=on;saveDB();mpaint();uChips();};
+  mode.append(uBtn('','Manual',()=>{live(false);mmsg.textContent='';}),
+    uBtn('','Live · sensor ⊙',()=>{const r=uWxFromSensors();
+      if(!r){live(false);mmsg.textContent='No connected device reports temperature, pressure or humidity yet — the Calypso gives wind only. Live starts when one does; until then type the air below.';return;}
+      live(true);uWxLive(r);mmsg.textContent='Live: the weather follows '+(r.src||'the sensor')+'.';}));
+  mpaint();
+  box.append(mode,mmsg,uEl('div','u-note','Manual: type what your weather meter or watch shows right now. Every solution uses it until you change it.'));
+  const st={sea:!!(cw&&cw.presType==='sea')};
+  const fld=(id,lbl,q,v,step)=>{const f=uEl('div','fld'),l=uEl('label',null,lbl),i=uEl('input');i.type='number';i.id=id;i.step=step;i.dataset.q=q;i.value=v==null||!isFinite(+v)?'':String(Math.round(+v*10)/10);l.htmlFor=id;f.append(l,i);return f;};
+  const g=uEl('div','u-2 u-wxg');
+  g.append(fld('u-wx-t','Temperature','temp',a.temp,'0.5'),fld('u-wx-rh','Humidity %','-',a.rh,'1'));
+  const pf=fld('u-wx-p','Pressure','pres',st.sea?cw.pres:a.pres,'0.1'),af=fld('u-wx-a','Altitude','alt',cw&&typeof cw.alt==='number'&&(st.sea||cw.alt)?cw.alt:'','1');af.id='u-wx-af';
+  g.append(pf,af);
+  const seg=uEl('div','u-seg');seg.id='u-wx-kind';
+  const kb=(sea,txt)=>{const b=uBtn(st.sea===sea?'on':'',txt,()=>{st.sea=sea;[...seg.children].forEach((x,i)=>x.classList.toggle('on',(i===1)===sea));paint();});b.setAttribute('aria-pressed',String(st.sea===sea));return b;};
+  seg.append(kb(false,'Station pressure'),kb(true,'Sea level (QNH)'));
+  const kn=uEl('div','u-note');kn.id='u-wx-kn';
+  const paint=()=>{af.hidden=!st.sea;[...seg.children].forEach((x,i)=>x.setAttribute('aria-pressed',String((i===1)===st.sea)));
+    kn.textContent=st.sea?'Sea-level pressure (QNH) is what the Garmin and weather apps show. The altitude turns it into the pressure at your position.':'Station pressure: the real pressure where you stand (a Kestrel or a barometer set to absolute).';};
+  box.append(g,seg,kn);paint();
+  const msg=uEl('div','u-note');msg.id='u-wx-nmsg';msg.setAttribute('role','status');
+  const set=(o,sea,why)=>{const sv=(id,v)=>{const i=uById(id);if(i&&v!=null&&isFinite(+v))i.value=String(Math.round(+v*10)/10);};
+    sv('u-wx-t',o.temp);sv('u-wx-rh',o.rh);sv('u-wx-p',o.pres);if(o.alt!=null)sv('u-wx-a',o.alt);st.sea=!!sea;paint();[...seg.children].forEach((x,i)=>x.classList.toggle('on',(i===1)===st.sea));msg.textContent=why;};
+  const cp=uEl('div','u-2');
+  cp.append(uBtn('u-cta2','Copy from external sensor',()=>{const r=uWxFromSensors();
+      if(r)set(r,r.presType==='sea',r.src?'Copied from '+r.src+'. Check it, then tap Use.':'Copied from the sensor. Check it, then tap Use.');
+      else msg.textContent='No connected device reports temperature, pressure or humidity yet — the Calypso gives wind only. Type the values from your watch or weather meter.';}),
+    uBtn('u-cta2','Copy from zero',()=>{if(!getRifle()){msg.textContent='Choose a rifle first — its zero conditions are copied.';return;}
+      const z=zeroConds();set({temp:z.temp,pres:z.pres,rh:z.rh},false,'Copied from the rifle’s zero conditions (station pressure). Change anything, then tap Use.');}));
+  cp.lastChild.id='u-wx-zero';cp.firstChild.id='u-wx-sens';
+  box.append(cp,msg);
+  const use=uBtn('u-cta','Use this weather',()=>{
+    const rd=id=>{const i=uById(id);return i&&i.value!==''&&isFinite(+i.value)?+i.value:null;};
+    const o={temp:rd('u-wx-t'),rh:rd('u-wx-rh'),pres:rd('u-wx-p'),alt:rd('u-wx-a')};
+    const bad=[['temp','temperature'],['rh','humidity'],['pres','pressure']].concat(st.sea?[['alt','altitude (needed for sea-level pressure)']]:[]).find(([k])=>o[k]==null||o[k]<U_WX_LIM[k][0]||o[k]>U_WX_LIM[k][1]);
+    if(bad){msg.textContent='Check the '+bad[1]+'.';const i=uById({temp:'u-wx-t',rh:'u-wx-rh',pres:'u-wx-p',alt:'u-wx-a'}[bad[0]]);if(i&&i.focus)i.focus();return;}
+    const t=new Date(),hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+    uWxPut(U_WX_NOW,{name:'Weather now · '+hm,temp:o.temp,pres:o.pres,presType:st.sea?'sea':'station',alt:st.sea?o.alt:(o.alt??0),rh:o.rh,
+      notes:'Typed on Shoot '+t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+' '+hm+' · '+(st.sea?'sea-level pressure (QNH) at '+Math.round(o.alt)+' m':'station pressure')});
+    APP.wxLive=false;closeSheet();});
+  use.id='u-wx-use';box.appendChild(use);
+}
 function uWxMsg(t){const m=uById('u-wx-msg');if(m)m.textContent=t||'';}
 async function uFetchJson(url){const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 /* Open-Meteo historical archive (ERA5): daily means for the same calendar month over the last 10 complete years.
@@ -8406,7 +8470,7 @@ function uChips(){
   box.replaceChildren(
     chip('Rifle',r&&r.name,S.mv!=null?ut('vel',S.mv):null,()=>pickSheet('rifle')),
     chip('Ammo',p&&p.name,null,()=>pickSheet('proj'),p?uBcBadge(p):null),
-    chip('Air',S.curWxId?(air.temp!=null?ut('temp',air.temp):'—'):null,S.curWxId&&air.pres!=null?ut('pres',air.pres)+' · '+fx(air.rh??0,0)+' %':null,()=>pickSheet('wx')));
+    chip('Weather',S.curWxId?(air.temp!=null?ut('temp',air.temp):'—'):null,S.curWxId&&air.pres!=null?ut('pres',air.pres)+' · '+fx(air.rh??0,0)+' %':null,()=>uWxNow()));   // r7: Air → Weather, opens Weather now
 }
 
 /* ── r3: Plan — the dope you read at a glance (the session's rifle · ammo · air · wind · angle) ──
@@ -8636,16 +8700,16 @@ function driveSave(files){
   if(files.every(f=>driveEnqueue(...f)))driveTapSend();else driveRender();
 }
 function driveBackupNow(){
-  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r6-redesign'};
+  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r7-redesign'};
   driveSave([['backups','SEN backup '+driveStamp()+'.json','application/json',JSON.stringify(d,null,1),'backup']]);
 }
 function driveSaveProfile(t,id){
   const b=shareBundle(t,id),type=SHARE_TYPES[t],rec=b&&DB[type].find(x=>x.id===id);if(!b)return;
-  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r6-redesign'},null,1)]]);
+  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r7-redesign'},null,1)]]);
 }
 function driveSaveDope(){
   const c=getCard();if(!c)return;
-  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r6-redesign'},null,1)]];
+  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r7-redesign'},null,1)]];
   const h=dopePrintHTML(c);   // null when the card can't be computed — the JSON still goes
   if(h)f.push(['dope','Dope — '+(c.name||'card')+' (print)','text/html','<!doctype html><meta charset="utf-8"><title>'+esc(c.name||'Dope')+'</title>'+h.replace(/<table>/g,'<table border="1" cellpadding="4" style="border-collapse:collapse">'),'',DRIVE_DOC]);   // → Google Doc
   driveSave(f);
@@ -8657,7 +8721,7 @@ function driveSaveShots(){
   const csv='shot,velocity_ms,velocity_fps,kept,running_sd_ms,time\n'+c.shots.map((v,i)=>[i+1,v.toFixed(2),(v/0.3048).toFixed(1),c.off.includes(i)?'no':'yes',run[i].sd==null?'':run[i].sd.toFixed(2),c.times[i]?new Date(c.times[i]).toISOString():''].join(',')).join('\n')+
     '\n\nkept_n,mean_ms,es_ms,sd_ms\n'+[st.n,st.mean.toFixed(2),st.es.toFixed(2),st.sd==null?'':st.sd.toFixed(2)].join(',')+'\n'+(notes?'\nnotes\n'+q(notes)+'\n':'');
   driveSave([['shots',nm,'text/csv',csv,'',DRIVE_SHEET],   // → Google Sheet
-    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r6-redesign',saved:new Date().toISOString()},null,1)]]);
+    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r7-redesign',saved:new Date().toISOString()},null,1)]]);
 }
 function driveWindRows(){
   const now=Date.now(),win=wavgWin();
@@ -8669,7 +8733,7 @@ function driveSaveWind(){
   const rows=driveWindRows();if(!rows.length||rows.every(r=>!r.readings)){alert('No wind readings to save — connect a Calypso first.');return;}
   const t=new Date().toISOString(),keys=Object.keys(rows[0]);
   driveSave([['wind','Wind '+driveStamp(),'text/csv','time,'+keys.join(',')+'\n'+rows.map(r=>[t,...keys.map(k=>r[k]==null?'':String(r[k]).replace(/,/g,' '))].join(',')).join('\n')+'\n','',DRIVE_SHEET],   // → Google Sheet
-    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r6-redesign'},null,1)]]);
+    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r7-redesign'},null,1)]]);
 }
 // Restore: JSON files in Backups, Profiles and Dope cards, newest first → the normal import.
 async function driveRestoreList(){

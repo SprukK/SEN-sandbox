@@ -124,7 +124,7 @@ chk('Gear: names are text, never HTML',!$('pwn3')&&/<img/.test(T('gear-body')));
 // 10. r2: No BC on Shoot, chips, truing snapshot, built-in air
 w.eval(`Bus.setProj(DB.projectiles.find(p=>p.bcg7===0&&p.cal==='.308'&&/My/.test(p.name)).id);Bus.notify();gotoPage('home')`);await wait(30);
 chk('r2: No BC on Shoot — "No BC — add it to get dope" + Add the BC',/No BC — add it to get dope/.test(T('home-hero'))&&!!btn('home-hero',/Add the BC/),T('home-hero').slice(0,80));
-chk('r2: chips Rifle · Ammo · Air, ammo tagged No BC; session bar hidden on Shoot',$('home-chips').querySelectorAll('.u-sc').length===3&&/No BC/.test(T('home-chips'))&&w.document.documentElement.classList.contains('u-chips-on'));
+chk('r2: chips Rifle · Ammo · Weather (r7: Air renamed), ammo tagged No BC; session bar hidden on Shoot',$('home-chips').querySelectorAll('.u-sc').length===3&&/Weather/.test(T('home-chips'))&&!/Air/.test(T('home-chips'))&&/No BC/.test(T('home-chips'))&&w.document.documentElement.classList.contains('u-chips-on'));
 w.eval(`gotoPage('gear')`);chk('…session bar back on other pages',!w.document.documentElement.classList.contains('u-chips-on'));
 w.eval(`Bus.setRifle(DB.rifles.find(x=>/\.25/.test(x.name)).id);const q=DB.projectiles.find(p=>/^Altaros ATP Queen/.test(p.name));Bus.setProj(q.id);Bus.setWx('cur',DB.weathers[0].id);
   APP.chronoStr={shots:[280.1,281.4,279.8,280.6,300],off:[4]};S.dist_m=85;Bus.setWind(2,60,'manual');document.getElementById('home-cant').value='1.5';Bus.notify();`);
@@ -189,6 +189,33 @@ chk('r4 Holds: rows keep their five cells (range · hold · clk · mark · wind)
  w3.eval(`gotoPage('home')`);await wait(40);
  chk('r4 inner screen: Truing results in the right pane keep the page look, Home\'s rail does not',onT&&!r3.classList.contains('u-pg'));
  chk('r4 inner screen: no errors',w3.errs.length===0,w3.errs.slice(0,2).join(' / '));}
+
+// 13. r7: Weather now (Manual · Live · copy from external sensor · copy from zero)
+w.eval(`Bus.setRifle(DB.rifles.find(x=>/\.25/.test(x.name)).id);Bus.setWx('cur',DB.weathers[0].id);gotoPage('home');Bus.notify()`);await wait(30);
+click([...$('home-chips').querySelectorAll('.u-sc')][2]);await wait(30);
+chk('r7: the Weather chip opens "Weather now" with Manual · Live, both copy buttons and Use',w.document.getElementById('sheet').classList.contains('open')&&/Weather now/.test(T('sbox'))&&btn('u-wx-mode',/^Manual$/)&&btn('u-wx-mode',/^Live/)&&/Copy from external sensor/.test(T('u-wx-sens'))&&/Copy from zero/.test(T('u-wx-zero'))&&$('u-wx-use'));
+click(btn('u-wx-mode',/^Live/));
+chk('r7 Live with no weather sensor: says so honestly and stays Manual',!w.eval('APP.wxLive')&&/No connected device reports/.test(T('u-wx-mmsg'))&&btn('u-wx-mode',/^Manual$/).classList.contains('on'));
+click($('u-wx-sens'));chk('r7 Copy from external sensor with none: message, fields unchanged',/No connected device reports/.test(T('u-wx-nmsg')));
+w.eval(`U_WX_SENSORS.push(()=>({temp:7.5,pres:968.2,presType:'station',rh:55,src:'Test meter'}))`);
+click($('u-wx-sens'));chk('r7 Copy from external sensor: a sensor reading fills the fields (station pressure)',$('u-wx-t').value==='7.5'&&$('u-wx-p').value==='968.2'&&$('u-wx-rh').value==='55'&&$('u-wx-af').hidden&&/Test meter/.test(T('u-wx-nmsg')));
+click(btn('u-wx-mode',/^Live/));
+const lv=J("DB.weathers.find(x=>x.id==='wx-sen-now')");
+chk('r7 Live with a sensor: follows it (session weather = the reading)',w.eval('APP.wxLive')===true&&w.eval('S.curWxId')==='wx-sen-now'&&lv.temp===7.5&&w.eval('S.cp')===968.2);
+w.eval(`uWxLive({temp:8,pres:967,presType:'station',rh:50,src:'Test meter'})`);chk('…the next reading updates the session',w.eval('S.ct')===8&&w.eval('S.cp')===967);
+w.eval('U_WX_SENSORS.length=0');click(btn('u-wx-mode',/^Manual$/));chk('…Manual stops Live',w.eval('APP.wxLive')===false);
+click($('u-wx-zero'));const z=J('zeroConds()');
+chk('r7 Copy from zero: the rifle\'s zero air (station pressure) fills the fields',+$('u-wx-t').value===Math.round(z.temp*10)/10&&+$('u-wx-p').value===Math.round(z.pres*10)/10&&+$('u-wx-rh').value===Math.round(z.rh*10)/10&&$('u-wx-af').hidden);
+$('u-wx-t').value='3';$('u-wx-rh').value='80';$('u-wx-p').value='1022';click(btn('u-wx-kind',/Sea level/));$('u-wx-a').value='';click($('u-wx-use'));
+chk('r7: sea-level pressure without an altitude is refused',/altitude/.test(T('u-wx-nmsg'))&&w.document.getElementById('sheet').classList.contains('open'));
+$('u-wx-a').value='298';click($('u-wx-use'));
+const nw=J("DB.weathers.find(x=>x.id==='wx-sen-now')"),qs=1022*Math.pow(1-2.25577e-5*298,5.25588);
+chk('r7 Manual: typed QNH 1022 hPa at 298 m → session station pressure '+qs.toFixed(2)+' hPa (ICAO), saved as the current weather',nw.presType==='sea'&&nw.pres===1022&&nw.alt===298&&w.eval('S.curWxId')==='wx-sen-now'&&Math.abs(w.eval('S.cp')-qs)<1e-6&&w.eval('S.ct')===3&&w.eval('S.crh')===80,w.eval('S.cp'));
+chk('…the chip shows it',/3\.0 °C/.test(T('home-chips'))&&/986 hPa/.test(T('home-chips')),T('home-chips'));
+w.eval(`UNITS.temp='f';UNITS.pres='inhg';UNITS.alt='ft'`);click([...$('home-chips').querySelectorAll('.u-sc')][2]);await wait(20);
+$('u-wx-t').dispatchEvent(new w.Event('focus'));
+chk('r7 units: fields follow Settings (°F · inHg · ft), stored canonical',/°F/.test(T('sbox'))&&/inHg/.test(T('sbox'))&&Math.abs(+$('u-wx-t').value-3)<1e-9,$('u-wx-t').value+' | '+[...$('sbox').querySelectorAll('label')].map(l=>l.textContent).join(','));
+w.eval(`UNITS.temp='c';UNITS.pres='hpa';UNITS.alt='m';closeSheet()`);
 
 // 9. Restart
 w.eval('saveDB()');await wait(60);const w2=await open(w.localStorage.getItem(SK));
