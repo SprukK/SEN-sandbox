@@ -5,6 +5,22 @@ Versions: `V{Main base}-r{n}`. Deploy set per release: `RTI-SEN-Ballistic-Calcul
 
 ---
 
+## V2.18.1-r6-redesign — Skin 10 on the setup pages (Profiles, Layouts, Settings) + two skin candidates
+
+**Owner request (2026-12-08).** Last of the three restyle releases; with it every page is on Skin 10. Owner ruling 2026-12-06: keep the two Gemini designs as skin candidates.
+
+**Change (UI only; no physics, data or wiring change).**
+- The page layer (`.u-pg`) now also covers Profiles, Layouts and Settings. Profile and layout rows are tiles (name in the text face, details in mono, the one in use outlined); Settings' switches are segmented controls; the colour rows fit the card at every text size.
+- **Skins page:** Reticle Vector and Topo Field are listed as coming candidates next to the other five (not selectable yet). Their elevation / wind colours are too close in lightness for colour-blind use and get fixed before either is built.
+
+**Tests.** `skin10test.js` 70 → 71 (every tool page on the layer — only Shoot, Plan, Gear, Reticle and Skins keep their own Skin 10 markup; the two candidates listed and disabled).
+
+**Verify.** Every suite in `tests/README.md` green except `bcmigtest.js` 10/1 (pre-existing on Main V2.18.1). `rendertest.js` caught a 2 px overflow of the colour rows at XL text — fixed before release. Chromium 412 / 780 px at normal and XL text on all 18 pages: no sideways scroll, no console errors; sun mode checked.
+
+**Files.** `index.html`, `RTI-SEN-Ballistic-Calculator-V2.18.1-r6-redesign.html`, `sw.js` (CACHE `sen-sandbox-v2.18.1-r6-redesign`), `tests/skin10test.js`, this file, `README.md`.
+
+---
+
 ## V2.18.1-r5-redesign — Skin 10 on the advanced pages (Trajectory, Shot solver, Stability, Bench, Formulas)
 
 **Owner request (2026-12-08).** Second of the three restyle releases (plan agreed with r4).

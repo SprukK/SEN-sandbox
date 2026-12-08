@@ -177,7 +177,9 @@ chk('r3 lane: bend labelled "not to scale"',/bend not to scale/.test(T('home-win
 // 12. r4: the remaining field pages on the Skin 10 page layer
 chk('r4: Wind, Truing, Sensors and Holds carry the Skin 10 page layer',['wind','truing','sensors','holds'].every(p=>$('page-'+p).classList.contains('u-pg'))&&/V2\.18\.1-r4/.test([...w.document.querySelectorAll('style')].map(x=>x.textContent).join('')));
 chk('r5: Trajectory, Shot solver, Stability, Bench and Formulas carry it too',['traj','solver','stab','bench','formulas'].every(p=>$('page-'+p).classList.contains('u-pg')));
-chk('r4/r5: pages not yet restyled are untouched',['profiles','layouts'].every(p=>!$('page-'+p).classList.contains('u-pg')));
+chk('r6: Profiles, Layouts and Settings carry it too — every tool page is on Skin 10',['profiles','layouts','settings'].every(p=>$('page-'+p).classList.contains('u-pg'))&&[...w.document.querySelectorAll('.page')].filter(p=>!p.classList.contains('u-pg')).map(p=>p.id).sort().join()==='page-dope,page-gear,page-home,page-reticle,page-skins',[...w.document.querySelectorAll('.page')].filter(p=>!p.classList.contains('u-pg')).map(p=>p.id).join());
+w.eval(`gotoPage('skins')`);await wait(30);
+chk('r6 Skins: Reticle Vector and Topo Field listed as coming candidates (not selectable)',['Reticle Vector','Topo Field'].every(n=>[...$('skins-body').querySelectorAll('.u-skin')].some(b=>b.disabled&&b.querySelector('.u-sn').textContent===n))&&$('skins-body').querySelectorAll('.u-skin').length===8);
 w.eval(`gotoPage('traj');runTraj&&runTraj()`);await wait(40);
 chk('r5 Trajectory: drop-table rows keep all nine cells (phone shows them as blocks)',[...$('tr-tbody').querySelectorAll('tr')].length>3&&[...$('tr-tbody').querySelectorAll('tr')].every(r=>r.children.length===9));
 w.eval(`gotoPage('holds')`);await wait(30);
