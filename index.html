@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#121417">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>SEN Sandbox V2.18.1-r4-redesign</title>
+<title>SEN Sandbox V2.18.1-r5-redesign</title>
 <style>
 /* ═══════════ SEN PLATFORM V1.24.0 — fold-aware layout: two panes + live solution rail on the inner screen (no physics change) ═══════════ */
 :root{
@@ -749,12 +749,13 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
    results as big condensed numbers on a card, inputs grouped on cards, segmented switches, rounded fields. */
 .u-pg .outcard{background:var(--bg2);border:0;border-radius:20px;padding:12px 14px;margin:10px 0 12px}
 .u-pg .outcard .ot{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--text3);background-image:none;padding-bottom:0;margin-bottom:8px;gap:8px;flex-wrap:wrap}
-.u-pg .scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:8px}
+.u-pg .scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));grid-auto-flow:row dense;gap:8px}
 .u-pg .sc{min-width:0;background:var(--bg);border-radius:14px;padding:8px 10px}
 .u-pg .sc .sl{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text3)}
-.u-pg .sc .sv{font-family:var(--disp);font-weight:900;font-stretch:70%;font-size:clamp(28px,8vw,40px);line-height:1;letter-spacing:-.01em;margin:4px 0 2px;white-space:nowrap}
-.u-pg .sc.accent .sv,.u-pg .sc.gold .sv{font-size:clamp(36px,10vw,52px)}
-.u-pg .sc{overflow:hidden}
+.u-pg .sc .sv{font-family:var(--disp);font-weight:900;font-stretch:70%;font-size:clamp(28px,24cqi,40px);line-height:1;letter-spacing:-.01em;margin:4px 0 2px;white-space:nowrap}
+.u-pg .sc.accent .sv,.u-pg .sc.gold .sv{font-size:clamp(30px,25cqi,54px)}
+.u-pg .scs>.sc:is(.accent,.gold):first-child{grid-column:span 2}   /* the main answers get a double tile */
+.u-pg .sc{overflow:hidden;container-type:inline-size}   /* numbers scale to their tile, never clipped */
 .u-pg .sc .sv[style]{white-space:normal}   /* the "run … first" placeholders wrap */
 .u-pg .sc .su{font-family:var(--mono);font-size:12px;color:var(--text2)}
 .u-pg .scs:has(> .sc:only-child) .sc{background:transparent;padding:0}
@@ -798,6 +799,27 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
   #page-holds.u-pg .tablebox td:nth-child(3)::before{content:'clk ';}
   #page-holds.u-pg .tablebox td:nth-child(4){grid-area:m;font-size:12px;color:var(--text2);text-align:right}
   #page-holds.u-pg .tablebox .xs-hint,#page-holds.u-pg .tablebox .swipe-hint{display:none}
+}
+/* r5 Trajectory drop table on a phone: one block per range — clicks (big) · mrad, then drop · velocity, then MOA · Mach · energy · TOF */
+@media(max-width:600px){
+  #page-traj.u-pg .tablebox:has(#tr-tbody){overflow:visible;-webkit-mask-image:none;mask-image:none}
+  #page-traj.u-pg .tablebox:has(#tr-tbody) table,#tr-tbody{display:block;width:100%}
+  #page-traj.u-pg .tablebox:has(#tr-tbody) thead{display:none}
+  #page-traj.u-pg .tablebox:has(#tr-tbody) .xs-hint{display:none}
+  #tr-tbody tr{display:grid;grid-template-columns:56px repeat(4,minmax(0,1fr));grid-template-areas:"r k k a a" "r d d h v" "r m m e t";gap:2px 8px;align-items:baseline;padding:8px 10px;margin:4px 0;border-radius:12px;background:var(--bg)}
+  #tr-tbody td{background:none!important;border:0;padding:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--text2)}
+  #tr-tbody tr.hl{box-shadow:inset 0 0 0 2px var(--accent)}
+  #tr-tbody tr.zr td:nth-child(5){font-size:20px;color:var(--text2)}
+  #tr-tbody td:nth-child(1){grid-area:r;align-self:center;font-weight:700;font-size:15px;color:var(--text)}
+  #tr-tbody td:nth-child(5){grid-area:k;font-family:var(--disp);font-weight:900;font-stretch:70%;font-size:28px;line-height:1.1;color:var(--accent)}
+  #tr-tbody td:nth-child(3){grid-area:a;font-size:15px;font-weight:600;color:var(--text);text-align:right}
+  #tr-tbody td:nth-child(3)::after{content:' mrad';font-size:12px;color:var(--text3)}
+  #tr-tbody td:nth-child(2){grid-area:d}#tr-tbody td:nth-child(2)::before{content:'drop ';color:var(--text3)}
+  #tr-tbody td:nth-child(6){grid-area:v;text-align:right}#tr-tbody td:nth-child(6)::before{content:'V ';color:var(--text3)}
+  #tr-tbody td:nth-child(4){grid-area:m}#tr-tbody td:nth-child(4)::after{content:' MOA';color:var(--text3)}
+  #tr-tbody td:nth-child(7){grid-area:h}#tr-tbody td:nth-child(7)::before{content:'M ';color:var(--text3)}
+  #tr-tbody td:nth-child(8){grid-area:e}#tr-tbody td:nth-child(8)::before{content:'E ';color:var(--text3)}
+  #tr-tbody td:nth-child(9){grid-area:t;text-align:right}#tr-tbody td:nth-child(9)::before{content:'t ';color:var(--text3)}
 }
 </style>
 </head>
@@ -1014,7 +1036,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 </div>
 
 <!-- ═══════════ TRAJECTORY (A3) ═══════════ -->
-<div class="page" id="page-traj">
+<div class="page u-pg" id="page-traj">
   <div class="subnav advtabs" role="tablist" aria-label="Advanced ballistics"><button type="button" role="tab" data-adv="traj" onclick="gotoPage('traj')">Trajectory</button><button type="button" role="tab" data-adv="solver" onclick="gotoPage('solver')">Shot solver</button></div>
   <div class="outcard">
     <div class="ot"><span>Trajectory · solution at <span id="tr-out-dist">—</span></span><span id="tr-drag-lbl"></span></div>
@@ -1155,7 +1177,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 </div>
 
 <!-- ═══════════ STABILITY (A2) ═══════════ -->
-<div class="page" id="page-stab">
+<div class="page u-pg" id="page-stab">
   <div class="outcard" id="st-out">
     <div class="ot"><span>Gyroscopic stability · <span id="st-name">—</span></span><span id="st-cmode"></span></div>
     <div class="scs" id="st-outs"><div class="sc"><div class="sv" style="font-size:14px;color:var(--text3)">Select rifle + projectile</div></div></div>
@@ -1197,7 +1219,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 </div>
 
 <!-- ═══════════ DESIGN BENCH (V2.6.0, BENCH-01/02) ═══════════ -->
-<div class="page" id="page-bench">
+<div class="page u-pg" id="page-bench">
   <div class="panel">
     <h2>Design Bench · designs</h2>
     <div class="fgrid"><div class="fld"><label>Design</label><select id="bn-sel" onchange="benchPick(this.value)"></select></div></div>
@@ -1272,7 +1294,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 </div>
 
 <!-- ═══════════ BALLISTIC SOLVER (A5) ═══════════ -->
-<div class="page" id="page-solver">
+<div class="page u-pg" id="page-solver">
   <div class="subnav advtabs" role="tablist" aria-label="Advanced ballistics"><button type="button" role="tab" data-adv="traj" onclick="gotoPage('traj')">Trajectory</button><button type="button" role="tab" data-adv="solver" onclick="gotoPage('solver')">Shot solver</button></div>
   <div class="outcard">
     <div class="ot"><span>Firing solution · <span id="sv-dist">—</span></span><span id="sv-zero-lbl"></span></div>
@@ -1489,7 +1511,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 </div>
 
 <!-- ═══════════ FORMULAS (CORE-06, V1.25.0) ═══════════ -->
-<div class="page" id="page-formulas">
+<div class="page u-pg" id="page-formulas">
   <div class="panel">
     <div class="ph"><h2>Formula verification · §20A</h2><span class="psub">every formula, its source and its anchors — recomputed live</span></div>
     <div class="note" id="fx-sum" style="margin-top:0"></div>
@@ -1502,7 +1524,7 @@ html.fs-xl #sbox.u-sh{max-height:calc(84vh / 1.3)}
 <div class="page" id="page-settings">
   <div id="settings-body"></div>
   <div class="btnrow"><button class="btn" id="reload-btn" onclick="reloadApp()">Reload app</button></div>
-  <div class="note">SEN Sandbox V2.18.1-r4-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
+  <div class="note">SEN Sandbox V2.18.1-r5-redesign · UI fork of SEN Ballistics V2.18.1 (physics unchanged) · re-architecture of V3.2.2 · physics core ported verbatim &amp; verified · Reticle→Scope→Rifle model · single-file PWA · github.com/SprukK/SEN-Balistic-Calculator</div>
 </div>
 
 <!-- V2.18.1-r1 Skin 10 pages -->
@@ -4374,7 +4396,7 @@ function dopeRfRender(){
 }
 function exportDope(){
   const c=getCard();if(!c)return;
-  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r4-redesign'},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r5-redesign'},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(c.name||'dope')+'.json';a.click();
 }
 function deleteDope(){
@@ -5035,7 +5057,7 @@ function saveWx(id){
   saveDB();closeModal();renderProfiles();refreshSelects();Bus.notify();
 }
 function exportAll(){
-  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r4-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
+  const blob=new Blob([JSON.stringify({...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r5-redesign'},null,2)],{type:'application/json'});   // V2.13.0: no Drive state in exports
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sen-ballistics-export.json';a.click();
 }
 function importAll(input){
@@ -8602,16 +8624,16 @@ function driveSave(files){
   if(files.every(f=>driveEnqueue(...f)))driveTapSend();else driveRender();
 }
 function driveBackupNow(){
-  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r4-redesign'};
+  const d={...DB,units:UNITS,sunits:SUNITS,app2:appForExport(),schema:SCHEMA,exported:new Date().toISOString(),app:'SEN Sandbox V2.18.1-r5-redesign'};
   driveSave([['backups','SEN backup '+driveStamp()+'.json','application/json',JSON.stringify(d,null,1),'backup']]);
 }
 function driveSaveProfile(t,id){
   const b=shareBundle(t,id),type=SHARE_TYPES[t],rec=b&&DB[type].find(x=>x.id===id);if(!b)return;
-  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r4-redesign'},null,1)]]);
+  driveSave([['profiles',IMPORT_LABEL[type]+' — '+rec.name+'.json','application/json',JSON.stringify({...b,app:'SEN Sandbox V2.18.1-r5-redesign'},null,1)]]);
 }
 function driveSaveDope(){
   const c=getCard();if(!c)return;
-  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r4-redesign'},null,1)]];
+  const f=[['dope','Dope — '+(c.name||'card')+'.json','application/json',JSON.stringify({dopeCard:c,schema:SCHEMA,app:'SEN Sandbox V2.18.1-r5-redesign'},null,1)]];
   const h=dopePrintHTML(c);   // null when the card can't be computed — the JSON still goes
   if(h)f.push(['dope','Dope — '+(c.name||'card')+' (print)','text/html','<!doctype html><meta charset="utf-8"><title>'+esc(c.name||'Dope')+'</title>'+h.replace(/<table>/g,'<table border="1" cellpadding="4" style="border-collapse:collapse">'),'',DRIVE_DOC]);   // → Google Doc
   driveSave(f);
@@ -8623,7 +8645,7 @@ function driveSaveShots(){
   const csv='shot,velocity_ms,velocity_fps,kept,running_sd_ms,time\n'+c.shots.map((v,i)=>[i+1,v.toFixed(2),(v/0.3048).toFixed(1),c.off.includes(i)?'no':'yes',run[i].sd==null?'':run[i].sd.toFixed(2),c.times[i]?new Date(c.times[i]).toISOString():''].join(',')).join('\n')+
     '\n\nkept_n,mean_ms,es_ms,sd_ms\n'+[st.n,st.mean.toFixed(2),st.es.toFixed(2),st.sd==null?'':st.sd.toFixed(2)].join(',')+'\n'+(notes?'\nnotes\n'+q(notes)+'\n':'');
   driveSave([['shots',nm,'text/csv',csv,'',DRIVE_SHEET],   // → Google Sheet
-    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r4-redesign',saved:new Date().toISOString()},null,1)]]);
+    ['shots',nm+'.json','application/json',JSON.stringify({chronoStr:c,stats:st,notes:isStr(APP.chNotes)?APP.chNotes:'',source:c.src,app:'SEN Sandbox V2.18.1-r5-redesign',saved:new Date().toISOString()},null,1)]]);
 }
 function driveWindRows(){
   const now=Date.now(),win=wavgWin();
@@ -8635,7 +8657,7 @@ function driveSaveWind(){
   const rows=driveWindRows();if(!rows.length||rows.every(r=>!r.readings)){alert('No wind readings to save — connect a Calypso first.');return;}
   const t=new Date().toISOString(),keys=Object.keys(rows[0]);
   driveSave([['wind','Wind '+driveStamp(),'text/csv','time,'+keys.join(',')+'\n'+rows.map(r=>[t,...keys.map(k=>r[k]==null?'':String(r[k]).replace(/,/g,' '))].join(',')).join('\n')+'\n','',DRIVE_SHEET],   // → Google Sheet
-    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r4-redesign'},null,1)]]);
+    ['wind','Wind '+driveStamp()+'.json','application/json',JSON.stringify({time:t,session:{speed_ms:S.wind.speed,dir_deg:S.wind.dir,source:S.wind.source||null},stations:rows,app:'SEN Sandbox V2.18.1-r5-redesign'},null,1)]]);
 }
 // Restore: JSON files in Backups, Profiles and Dope cards, newest first → the normal import.
 async function driveRestoreList(){

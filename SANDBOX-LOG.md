@@ -5,6 +5,23 @@ Versions: `V{Main base}-r{n}`. Deploy set per release: `RTI-SEN-Ballistic-Calcul
 
 ---
 
+## V2.18.1-r5-redesign — Skin 10 on the advanced pages (Trajectory, Shot solver, Stability, Bench, Formulas)
+
+**Owner request (2026-12-08).** Second of the three restyle releases (plan agreed with r4).
+
+**Change (UI only; no physics, data or wiring change).**
+- The r4 page layer (`.u-pg`) now also covers Trajectory, Shot solver, Stability, Design Bench and Formulas; the Bench and Stability results in the inner screen's right pane keep the look.
+- **Result tiles:** two columns on a phone; the first main answer (clicks on Trajectory, elevation on the Solver, drift on Wind) gets a double tile. Numbers scale to their tile, so long values such as a 1:20.0″ twist or a four-decimal BC are never cut.
+- **Trajectory drop table on a phone:** one block per range — clicks (big) and mrad, then drop · Mach · velocity, then MOA · energy · time of flight. Every column stays visible with no sideways swipe; the current range is outlined, the zero row says "zero". Wider screens keep the table.
+
+**Tests.** `skin10test.js` 68 → 70 (layer on the five pages, Profiles / Layouts untouched, drop-table rows keep all nine cells).
+
+**Verify.** Every suite in `tests/README.md` green except `bcmigtest.js` 10/1 (pre-existing on Main V2.18.1). Chromium 412 / 780 px (dark and sun): no sideways scroll, no console errors.
+
+**Files.** `index.html`, `RTI-SEN-Ballistic-Calculator-V2.18.1-r5-redesign.html`, `sw.js` (CACHE `sen-sandbox-v2.18.1-r5-redesign`), `tests/skin10test.js`, this file, `README.md`.
+
+---
+
 ## V2.18.1-r4-redesign — Skin 10 on the field pages (Wind, Truing, Sensors, Holds)
 
 **Owner request (2026-12-08).** Restyle the rest of the app in Skin 10; plan agreed as three releases (r4 field pages, r5 advanced pages, r6 setup pages).

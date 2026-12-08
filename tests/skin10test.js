@@ -176,7 +176,10 @@ chk('r3 lane: bend labelled "not to scale"',/bend not to scale/.test(T('home-win
 
 // 12. r4: the remaining field pages on the Skin 10 page layer
 chk('r4: Wind, Truing, Sensors and Holds carry the Skin 10 page layer',['wind','truing','sensors','holds'].every(p=>$('page-'+p).classList.contains('u-pg'))&&/V2\.18\.1-r4/.test([...w.document.querySelectorAll('style')].map(x=>x.textContent).join('')));
-chk('r4: pages not yet restyled are untouched',['traj','solver','stab','bench','formulas','profiles','layouts'].every(p=>!$('page-'+p).classList.contains('u-pg')));
+chk('r5: Trajectory, Shot solver, Stability, Bench and Formulas carry it too',['traj','solver','stab','bench','formulas'].every(p=>$('page-'+p).classList.contains('u-pg')));
+chk('r4/r5: pages not yet restyled are untouched',['profiles','layouts'].every(p=>!$('page-'+p).classList.contains('u-pg')));
+w.eval(`gotoPage('traj');runTraj&&runTraj()`);await wait(40);
+chk('r5 Trajectory: drop-table rows keep all nine cells (phone shows them as blocks)',[...$('tr-tbody').querySelectorAll('tr')].length>3&&[...$('tr-tbody').querySelectorAll('tr')].every(r=>r.children.length===9));
 w.eval(`gotoPage('holds')`);await wait(30);
 chk('r4 Holds: rows keep their five cells (range · hold · clk · mark · wind)',[...$('hd-tbody').querySelectorAll('tr')].every(r=>r.children.length===5)&&$('hd-tbody').children.length>3);
 {const w3=await open(w.localStorage.getItem(SK),840,910);w3.eval(`gotoPage('truing')`);await wait(40);
